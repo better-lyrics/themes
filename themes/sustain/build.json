@@ -1,15 +1,21 @@
 {
   "repo": "better-lyrics/theme-sustain",
   "id": "sustain",
-  "version": "1.0.33",
-  "commit": "18d97569dc07277ece690728eb9b54721a83ba1a",
-  "integrity": "sha256-4231701ce169a723abd9d2636225b8a8ae9554ba67070a4744f4af4919825eaa",
-  "locked": "2026-11-17T20:53:05Z",
+  "version": "1.0.34",
+  "commit": "f5a4ca3b3616b877fbe7f52e0d5abb62031728fc",
+  "integrity": "sha256-bd3acb4fa7f4b98d6198734ca4499c657d8b769322fff06ff3a396fb0fb7b142",
+  "locked": "2026-11-29T16:13:20Z",
   "builds": [
+    {
+      "version": "1.0.34",
+      "minVersion": "3.1.0.2",
+      "path": "themes/sustain",
+      "integrity": "sha256-bd3acb4fa7f4b98d6198734ca4499c657d8b769322fff06ff3a396fb0fb7b142"
+    },
     {
       "version": "1.0.33",
       "minVersion": "2.4.0",
-      "path": "themes/sustain",
+      "path": "themes/sustain/v/1.0.33",
       "integrity": "sha256-4231701ce169a723abd9d2636225b8a8ae9554ba67070a4744f4af4919825eaa"
     },
     {

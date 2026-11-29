@@ -12,8 +12,6 @@ blyrics-line-scroll-below-duration = calc(650ms + var(--blyrics-line-scroll-abs-
 :root {
   --yt-album-size: 600px;
   --blyrics-font-size: 3rem;
-  --blyrics-hover-scale: 1.01;
-  --blyrics-background-color: rgba(0, 0, 0, 0.25);
   --ytmusic-player-bar-background: rgba(87, 87, 87, 0.05);
   --blyrics-font-family:
     "DM Sans", "SF Pro", var(--noto-sans-universal), system-ui, "Segoe UI",
@@ -40,6 +38,15 @@ blyrics-line-scroll-below-duration = calc(650ms + var(--blyrics-line-scroll-abs-
   --blyrics-letter-wave-emphasis-scale: 1.09;
   --fs-progress-radius: 6px;
   --fs-progress-height: 24px;
+
+  --blyrics-line-opacity-before: 1 0;
+  --blyrics-line-opacity-after: 1 0.88 0.72 0.52 0.28 0;
+  --blyrics-line-blur-after: 0 1.125px 2.5px 4.125px 6px;
+
+  --blyrics-line-hover-opacity: 1;
+  --blyrics-line-hover-blur: 0;
+  --blyrics-line-hover-scale: 1.01;
+  --blyrics-line-hover-duration: 0.3s;
 }
 
 
@@ -48,53 +55,6 @@ $fullscreen-lyrics-placement: left; // Can be `left` or `right`
 
 * {
   font-family: var(--blyrics-font-family);
-}
-
-/* .blyrics--active follows the scroll clock and drops ~0.5s before a line stops
-   playing; .blyrics--animating follows the audio clock. Older engines only ship
-   the former, so match either. */
-$playing: ":is(.blyrics--active, .blyrics--animating)";
-$selector: "+ .blyrics--line:not(#{$playing})";
-
-@for $i from 1 through 5 {
-  $blur: $i + ($i * $i * 0.125);
-  $opacity: 1 - ($i * 0.1) - ($i * $i * 0.02);
-
-  .blyrics--line#{$playing} #{$selector} {
-    @if $opacity > 0 {
-      opacity: $opacity;
-
-      @if $opacity > 0.15 {
-        filter: blur(#{$blur}px);
-      }
-    } @else {
-      opacity: 0;
-      visibility: hidden;
-      filter: blur(#{$blur}px);
-    }
-  }
-
-  $selector: "#{$selector} + .blyrics--line:not(#{$playing})";
-}
-
-.blyrics--line#{$playing} #{$selector},
-.blyrics--line#{$playing} #{$selector} ~ .blyrics--line:not(#{$playing}) {
-  opacity: 0;
-  visibility: hidden;
-}
-
-.blyrics--line.blyrics--active {
-  transition:
-    filter 0.1s 0s,
-    opacity 0.4s 0.166s,
-    transform 0.166s var(--blyrics-anim-delay, 0s) !important;
-}
-
-.blyrics-user-scrolling .blyrics--line {
-  filter: none !important;
-  transition: none !important;
-  opacity: 1 !important;
-  visibility: visible !important;
 }
 
 ytmusic-player:not([video-mode]) {
@@ -253,51 +213,6 @@ tp-yt-paper-item.ytmusic-guide-entry-renderer:hover {
   --blyrics-target-scroll-pos-ratio: 0.2;
 }
 
-.blyrics-container:has(.blyrics--active):not(.blyrics-user-scrolling)
-  > div:not(.blyrics--active):not(.blyrics--active ~ div) {
-  transition:
-    filter calc(var(--blyrics-duration) / 3) 0.4s,
-    opacity 0.4s 0s,
-    transform calc(var(--blyrics-duration) / 4) 0.4s ease !important;
-  opacity: 0;
-}
-
-.blyrics-container > div.blyrics--active {
-  opacity: 1;
-}
-
-.blyrics-container > div.blyrics--active ~ div {
-  opacity: 0.66;
-}
-
-.blyrics-container > :is(.blyrics--active, .blyrics--animating) {
-  opacity: 1 !important;
-}
-
-.blyrics-container > :is(.blyrics--active, .blyrics--animating, .blyrics--active ~ div) {
-  filter: none;
-}
-
-.blyrics-container > div {
-  transition:
-    filter calc(var(--blyrics-duration) / 3) 0.4s,
-    opacity calc(var(--blyrics-duration) / 2) 0.166s,
-    transform 0.166s var(--blyrics-anim-delay, 0s) !important;
-  padding: 5px 0;
-  transform-origin: left center;
-}
-
-.blyrics-container > div:hover {
-  opacity: 1 !important;
-  filter: none !important;
-  transform: scale(var(--blyrics-hover-scale));
-  transition: all 0.3s ease;
-}
-
-.blyrics-word-highlight {
-  --blyrics-glow-color: color(display-p3 1 1 1 / 0.0001);
-}
-
 .blyrics-word-highlight[data-long-word] {
   --blyrics-glow-color: color(display-p3 1 1 1 / 1);
 }
@@ -320,16 +235,6 @@ tp-yt-paper-item.ytmusic-guide-entry-renderer:hover {
   }
   100% {
     transform: rotate(360deg);
-  }
-}
-
-/* Word wobble for the pre-2.4.0.1 engine, which applies this keyframe; the new engine reads the wobble transform variables instead. */
-@keyframes blyrics-wobble {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-0.0375em);
   }
 }
 

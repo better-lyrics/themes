@@ -1,0 +1,20 @@
+{
+  "id": "sustain",
+  "title": "Sustain",
+  "creators": [
+    "boidushya"
+  ],
+  "minVersion": "2.4.0",
+  "hasShaders": true,
+  "version": "1.0.33",
+  "tags": [
+    "dark",
+    "minimal",
+    "animated"
+  ],
+  "images": [
+    "sustain.webp",
+		"2.png"
+  ],
+  "description": "A calm, minimal BetterLyrics theme built to disappear into the music."
+}
