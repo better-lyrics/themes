@@ -413,9 +413,15 @@
     {
       "builds": [
         {
+          "integrity": "sha256-bd3acb4fa7f4b98d6198734ca4499c657d8b769322fff06ff3a396fb0fb7b142",
+          "minVersion": "3.1.0.2",
+          "path": "themes/sustain",
+          "version": "1.0.34"
+        },
+        {
           "integrity": "sha256-4231701ce169a723abd9d2636225b8a8ae9554ba67070a4744f4af4919825eaa",
           "minVersion": "2.4.0",
-          "path": "themes/sustain",
+          "path": "themes/sustain/v/1.0.33",
           "version": "1.0.33"
         },
         {
@@ -425,13 +431,13 @@
           "version": "1.0.13"
         }
       ],
-      "commit": "18d97569dc07277ece690728eb9b54721a83ba1a",
+      "commit": "f5a4ca3b3616b877fbe7f52e0d5abb62031728fc",
       "discussion": 38,
       "id": "sustain",
-      "integrity": "sha256-4231701ce169a723abd9d2636225b8a8ae9554ba67070a4744f4af4919825eaa",
-      "locked": "2026-11-17T20:53:05Z",
+      "integrity": "sha256-bd3acb4fa7f4b98d6198734ca4499c657d8b769322fff06ff3a396fb0fb7b142",
+      "locked": "2026-11-29T16:13:20Z",
       "repo": "better-lyrics/theme-sustain",
-      "version": "1.0.33"
+      "version": "1.0.34"
     },
     {
       "builds": [
@@ -497,6 +503,6 @@
       "version": "1.1.1"
     }
   ],
-  "updated": "2026-11-23T16:22:15Z",
+  "updated": "2026-11-29T16:13:46Z",
   "version": 1
 }
