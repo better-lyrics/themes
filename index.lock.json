@@ -501,8 +501,25 @@
       "locked": "2026-06-29T08:46:02Z",
       "repo": "mukeenanyafiq/youtube-tv-theme",
       "version": "1.1.1"
+    },
+    {
+      "builds": [
+        {
+          "integrity": "sha256-03fef0d4e7bbddadbd592e6111cbb9f876424f8b56516f67a1215a66c5c63b69",
+          "minVersion": "3.0.2.2",
+          "path": "themes/ytm-m3-expressive-plus",
+          "version": "0.3.01"
+        }
+      ],
+      "commit": "62522d0c6e34667e7049d7e36a56f13b92359b7a",
+      "discussion": 137,
+      "id": "ytm-m3-expressive-plus",
+      "integrity": "sha256-03fef0d4e7bbddadbd592e6111cbb9f876424f8b56516f67a1215a66c5c63b69",
+      "locked": "2026-12-14T04:24:58Z",
+      "repo": "VincentPardy/Material-3-Expressive-Plus",
+      "version": "0.3.01"
     }
   ],
-  "updated": "2026-11-29T16:13:46Z",
+  "updated": "2026-12-14T04:25:52Z",
   "version": 1
 }
