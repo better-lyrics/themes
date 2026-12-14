@@ -1,0 +1,11 @@
+{
+  "id": "ytm-m3-expressive-plus",
+  "title": "Material 3 Expressive Plus",
+  "description": "A full Material 3 Expressive restyle of YouTube Music with spring-animated shapes, a floating player bar and large fullscreen lyrics.",
+  "creators": ["VincentPardy"],
+  "minVersion": "3.0.2.2",
+  "hasShaders": false,
+  "version": "0.3.01",
+  "tags": ["dark", "material", "animated", "karaoke"],
+  "images": ["Image1.png", "Image2.png"]
+}

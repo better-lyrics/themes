@@ -1,0 +1,16 @@
+{
+  "repo": "VincentPardy/Material-3-Expressive-Plus",
+  "id": "ytm-m3-expressive-plus",
+  "version": "0.3.01",
+  "commit": "62522d0c6e34667e7049d7e36a56f13b92359b7a",
+  "integrity": "sha256-03fef0d4e7bbddadbd592e6111cbb9f876424f8b56516f67a1215a66c5c63b69",
+  "locked": "2026-12-14T04:24:58Z",
+  "builds": [
+    {
+      "version": "0.3.01",
+      "minVersion": "3.0.2.2",
+      "path": "themes/ytm-m3-expressive-plus",
+      "integrity": "sha256-03fef0d4e7bbddadbd592e6111cbb9f876424f8b56516f67a1215a66c5c63b69"
+    }
+  ]
+}
