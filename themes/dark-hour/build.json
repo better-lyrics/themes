@@ -1,22 +1,16 @@
 {
   "repo": "stoy109/P3RBLTheme",
   "id": "dark-hour",
-  "version": "1.1.2",
-  "commit": "d752ae222885fb6c100806c0815baf4b76063390",
-  "integrity": "sha256-128aa17b9632c963dfa1e0481c2f6a4bd5d9f96278c676c57f249e7726c984fe",
-  "locked": "2026-12-19T06:39:38Z",
+  "version": "1.1.3",
+  "commit": "019b56e7b121829515fd7341b7cd557d033dcd95",
+  "integrity": "sha256-425d2becbfe131cedc15c8266f0d7398708693f7ac1fb2905b33576452c95db2",
+  "locked": "2026-12-19T07:01:02Z",
   "builds": [
     {
-      "version": "1.1.2",
-      "minVersion": "3.0.2",
+      "version": "1.1.3",
+      "minVersion": "3.0.0",
       "path": "themes/dark-hour",
-      "integrity": "sha256-128aa17b9632c963dfa1e0481c2f6a4bd5d9f96278c676c57f249e7726c984fe"
-    },
-    {
-      "version": "1.1.1",
-      "minVersion": "3.0.2.2",
-      "path": "themes/dark-hour/v/1.1.1",
-      "integrity": "sha256-d068c4d889c9491ae5b1d5b028bd6bee9aa09b9349a04db50f8d121ecda0ad52"
+      "integrity": "sha256-425d2becbfe131cedc15c8266f0d7398708693f7ac1fb2905b33576452c95db2"
     }
   ]
 }
