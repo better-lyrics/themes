@@ -97,19 +97,19 @@
     {
       "builds": [
         {
-          "integrity": "sha256-1420178fd6e1a71039d2916172a0ea81fafb736f078fbdd381f80bfa5aaa6d5d",
+          "integrity": "sha256-d068c4d889c9491ae5b1d5b028bd6bee9aa09b9349a04db50f8d121ecda0ad52",
           "minVersion": "3.0.2.2",
           "path": "themes/dark-hour",
-          "version": "1.1.0"
+          "version": "1.1.1"
         }
       ],
-      "commit": "e912673a95086037e86ac79b72b0558de4806e19",
+      "commit": "0312fd40294faea5dec88519efa8ba5aa6f952e0",
       "discussion": 142,
       "id": "dark-hour",
-      "integrity": "sha256-1420178fd6e1a71039d2916172a0ea81fafb736f078fbdd381f80bfa5aaa6d5d",
-      "locked": "2026-12-18T17:16:44Z",
+      "integrity": "sha256-d068c4d889c9491ae5b1d5b028bd6bee9aa09b9349a04db50f8d121ecda0ad52",
+      "locked": "2026-12-19T06:28:50Z",
       "repo": "stoy109/P3RBLTheme",
-      "version": "1.1.0"
+      "version": "1.1.1"
     },
     {
       "builds": [
@@ -537,6 +537,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-18T17:18:07Z",
+  "updated": "2026-12-19T06:29:34Z",
   "version": 1
 }
