@@ -770,6 +770,12 @@ ytmusic-search-suggestions-section-renderer,
       color:white;
       clip-path:polygon(1% 0,100% 0,99% 100%,0 100%);
     }
+    /* Isolate the queue's moving bubbles from the static artwork. */
+    @media (prefers-reduced-motion:no-preference) {
+      &:not([player-fullscreened]):has(#side-panel tp-yt-paper-tab:first-of-type[aria-selected=true])::after {
+        will-change:transform;
+      }
+    }
     /* Paint the upper rail over the underwater scene. */
     &[player-fullscreened]::after,
     &:has(#side-panel tp-yt-paper-tab:nth-of-type(2)[aria-selected=true])::after {
@@ -798,7 +804,12 @@ ytmusic-search-suggestions-section-renderer,
         mask-image:linear-gradient(transparent 75%,#000);
       }
       @media (prefers-reduced-motion:no-preference) {
-        &::before {animation:dh-current 28s linear infinite}
+        &::before {
+          /* Keep the moving bubbles on a separate layer from the scene. */
+          will-change:transform;
+          clip-path:inset(75% 0 0); /* The mask is transparent above this point. */
+          animation:dh-current 28s linear infinite;
+        }
       }
       & > tp-yt-paper-tabs {position:relative;z-index:3}
       & #tab-renderer {
@@ -896,21 +907,23 @@ ytmusic-search-suggestions-section-renderer,
               --sin:sin(var(--dh-angle));
               --rim-x:calc(45cqw + var(--dx) * var(--cos) - var(--dy) * var(--sin));
               --rim-y:calc(50cqh + var(--dx) * var(--sin) + var(--dy) * var(--cos));
-              /* Notch starts at (267,415), relative to disc center (1160,128). */
-              --notch-x:calc(var(--rim-x) - (893 * var(--cos) + 287 * var(--sin)) * 100vh / 1400);
-              --notch-y:calc(var(--rim-y) + (287 * var(--cos) - 893 * var(--sin)) * 100vh / 1400);
+              /* Project the SVG edge (0,360)–(1400,22) from the disc center
+                 (1160,128) onto the gradient axis in the rotated lyric panel. */
+              --edge-angle:atan2(338,1400);
+              --ink-angle:calc(var(--edge-angle) - var(--dh-angle));
+              --ink-limit:calc(
+                var(--rim-x) * sin(var(--ink-angle)) + var(--rim-y) * cos(var(--ink-angle))
+                + (232 * cos(var(--edge-angle)) - 1160 * sin(var(--edge-angle))) * 100vh / 1400
+              );
               /* Extend the paint box for descenders without moving the next line. */
               padding-bottom:.24em;
               margin-bottom:-.24em;
               background-image:
-                linear-gradient(transparent 45%,var(--dh-text) 45%),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 1400'%3E%3Cpath fill='white' transform='rotate(7 267 415)' d='M267 415L359 435 314 518 331 567 260 671Z'/%3E%3C/svg%3E"),
+                linear-gradient(calc(180deg - var(--ink-angle)),transparent var(--ink-limit),var(--dh-text) var(--ink-limit)),
                 radial-gradient(circle at var(--rim-x) var(--rim-y),
                   var(--dh-rim-ink,#042caa) 58.92857vh,var(--dh-text) 0 60.92857vh,
                   var(--dh-rim-ink,#042caa) 0 69.642857vh,var(--dh-text) 0);
-              --notch-offset:calc(var(--notch-y) - 415vh / 14);
-              background-size:100vw 100cqh,100vh 100vh,100vw 100cqh;
-              background-position-x:0,calc(var(--notch-x) - 267vh / 14),0;
+              background-size:100vw 100cqh;
               background-color:var(--dh-text);
               background-repeat:no-repeat;
               background-clip:text;
@@ -1097,14 +1110,17 @@ ytmusic-search-suggestions-section-renderer,
         --dh-track:clamp(5px,.55vh,9px);
         --dh-nav:clamp(360px,35vw,640px);
         --dh-button:clamp(44px,4vw,72px);
+        /* Signal the optional userscript when the fullscreen controls mount
+           or leave this layout. The empty animation paints nothing. */
+        & .blyrics-progress {animation:dh-progress-scope 3600s infinite}
         & .blyrics-progress__bar {
           background:#ffc1cf;
           height:var(--dh-track);
           border-radius:0;
         }
-        & .blyrics-progress__fill-clip {border-radius:0}
-        & .blyrics-progress__fill {background:#ff1645}
-        & .blyrics-progress__knob-dot {
+        & .blyrics-progress__fill-clip, & .dh-progress::part(fill-clip) {border-radius:0}
+        & .blyrics-progress__fill, & .dh-progress::part(fill) {background:#ff1645}
+        & .blyrics-progress__knob-dot, & .dh-progress::part(knob-dot) {
           background:white;
           box-shadow:0 0 0 3px #ff1645,0 1px 6px #060c35;
         }
@@ -1147,7 +1163,7 @@ ytmusic-search-suggestions-section-renderer,
           background:radial-gradient(circle,white 3px,transparent 4px) center / 20px 12px repeat-x;
           filter:drop-shadow(1px 1px 2px #011440);
         }
-        & .blyrics-progress__end {order:2;pointer-events:auto;text-shadow:inherit}
+        & .blyrics-progress__end, & .dh-progress::part(end) {order:2;pointer-events:auto;text-shadow:inherit}
       }
 
     }
@@ -1482,12 +1498,41 @@ ytmusic-player-page .blyrics-footer {
   font-family: var(--dh-detail-type);
 }
 
+@keyframes dh-progress-scope {}
+
+/* Better Lyrics' document styles stop at a shadow boundary. Keep its
+   dimensions, interactions and focus ring on the isolated controls. */
+.dh-progress::part(fill-clip) {position:absolute;inset:0;overflow:hidden}
+.dh-progress::part(fill) {
+  /* Leave transform to the inline scale set by Better Lyrics. */
+  position:absolute;inset:0;transform-origin:0;will-change:transform;
+}
+.dh-progress::part(knob) {
+  position:absolute;top:50%;left:0;width:20px;height:20px;margin:-10px 0 0 -10px;will-change:transform;
+}
+.dh-progress::part(knob-dot) {
+  position:absolute;top:50%;left:50%;width:10px;height:10px;border-radius:50%;
+  transform:translate(-50%,-50%) scale(var(--dh-knob-scale,1));
+  transition:transform .15s cubic-bezier(.22,1,.36,1),box-shadow .14s;
+}
+.blyrics-progress__bar.dragging .dh-progress::part(knob-dot),
+.dh-progress::part(knob):hover {--dh-knob-scale:1.3}
+.dh-progress::part(end) {
+  color:inherit;font:inherit;font-variant-numeric:tabular-nums;cursor:pointer;transform-origin:100%;
+  background:0 0;border:0;border-radius:6px;margin:-3px -5px;padding:3px 5px;
+  transition:background .14s,color .14s;
+}
+.dh-progress::part(end):hover {color:white;background:rgba(255,255,255,.1)}
+.dh-progress::part(end):focus {outline:none}
+.dh-progress::part(end):focus-visible {outline-offset:2px;outline:2px solid rgba(255,255,255,.4)}
+#layout[cursor-hidden]:not([show-fullscreen-controls]) .dh-progress::part(end) {cursor:none}
+
 @keyframes dh-grip {
   from {transform:rotate(-1.6deg)}
   to {transform:rotate(.5deg)}
 }
 
 @keyframes dh-rim-ink {
-  from {background-position-y:-100cqh,calc(var(--notch-offset) - 100cqh),-100cqh}
-  to {background-position-y:calc(100% + 100cqh),calc(100% + 100vh + var(--notch-offset)),calc(100% + 100cqh)}
+  from {background-position-y:-100cqh}
+  to {background-position-y:calc(100% + 100cqh)}
 }
