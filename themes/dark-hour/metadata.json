@@ -5,7 +5,7 @@
   "creators": ["stoy109"],
   "minVersion": "3.0.2.2",
   "hasShaders": true,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "tags": ["dark", "blue", "animated", "persona", "fullscreen"],
   "images": ["1.png", "2.png", "3.png"]
 }

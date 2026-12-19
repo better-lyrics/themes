@@ -84,7 +84,7 @@ blyrics-swipe-duration-ratio = 1.36;
   --blyrics-lyric-inactive-color: #91bce7;
   --blyrics-translated-active-color: #fff;
   --blyrics-romanized-active-color: #fff;
-  --blyrics-active-text-shadow: .045em .065em 0 #001774;
+  --blyrics-active-text-shadow: none;
   --blyrics-line-active-bg-color: transparent;
   --blyrics-line-active-border-color: transparent;
   --blyrics-line-border-width: 1px;
@@ -770,12 +770,11 @@ ytmusic-search-suggestions-section-renderer,
       color:white;
       clip-path:polygon(1% 0,100% 0,99% 100%,0 100%);
     }
-    /* Paint across the player itself. Both columns stay above this layer. */
+    /* Paint the upper rail over the underwater scene. */
     &[player-fullscreened]::after,
     &:has(#side-panel tp-yt-paper-tab:nth-of-type(2)[aria-selected=true])::after {
       mask-image:none;
-      background:linear-gradient(to bottom,
-        #ff2547 0 1%,white 1% 91%,#040513 91% 95%,white 95% 100%);
+      background:linear-gradient(to bottom,#ff2547 0 1%,transparent 1%);
       inset:32% 0 15%;
       transform:skewY(-7deg);
       transform:skewY(max(-7deg,atan2(-18vh,100vw)));
@@ -810,51 +809,46 @@ ytmusic-search-suggestions-section-renderer,
         min-height:0 !important;
         rotate:max(-7deg,atan2(-18vh,100vw));
         isolation:isolate;
-        /* Keep the two tinted strips fixed to the scrollport. The mask isolates
-           the lyric pixels so the water and clock retain their own colors. */
+        /* Fade the lyric pixels at the scrollport edges. */
         container-type:size;
-        --dh-enter:calc(var(--dh-top-strip,22) * 1%);
         --dh-leave:calc(100% - var(--dh-bottom-strip,22) * 1%);
-        mask-image:linear-gradient(transparent,#0007 10%,
-          var(--dh-near-controls,#0005) calc(var(--dh-enter) - 6%),
-          var(--dh-near-controls,#0005) calc(var(--dh-enter) - 1%),
-          #000 var(--dh-enter) var(--dh-leave),
+        mask-image:linear-gradient(transparent,#000 10% var(--dh-leave),
           var(--dh-below-band,#0006) calc(var(--dh-leave) + 2%),var(--dh-bottom-fade,#0005) 91%,transparent) !important;
-        &::before, &::after {
-          content:"";
-          position:sticky;
-          display:block;
-          flex-shrink:0;
-          z-index:110;
-          pointer-events:none;
-          backdrop-filter:invert(1) hue-rotate(165deg) saturate(4);
-        }
-        &::before {top:0;height:var(--dh-enter);margin-bottom:calc(var(--dh-top-strip,22) * -1cqh)}
-        &::after {bottom:0;height:calc(100% - var(--dh-leave));margin-top:calc(var(--dh-bottom-strip,22) * -1cqh)}
       }
       & .blyrics-container {
         --blyrics-target-scroll-pos-ratio:.40;
         padding-top:31cqh !important;
-        --blyrics-text-color:#061131;
-        --blyrics-line-opacity-before:1 .84 .76 .7;
+        --blyrics-text-color:#e4f6ff;
+        --blyrics-line-opacity-before:1 1 1 1;
         --blyrics-line-opacity-after:1 .94 .85 .8;
       }
       & .blyrics-container > .blyrics--line {
-        --dh-text:#091538;
-        --dh-detail:#173b68;
+        --dh-text:#e4f6ff;
+        --dh-detail:#bdefff;
         --blyrics-line-hover-color:#fff;
         padding-inline: 5% !important;
+        filter:sepia(1) saturate(4) hue-rotate(155deg) opacity(.3) blur(1.5px);
         text-shadow:none;
-        &:is(.blyrics--active,:has([data-word-state=active]),:focus-visible,:hover) {
-          --dh-text:#aad6ff; --dh-detail:#baf8ff;
-          &::before {
-            content:""; inset:1% 0;
-            clip-path:polygon(1% 6%,100% 0,97% 96%,0 100%);
-            background:linear-gradient(112deg,#02020b 92%,#141e42 92%);
-            border:none;animation:none;
-          }
+        @media (prefers-reduced-motion:no-preference) {
+          transition:filter .36s ease-in-out;
         }
-        &:is(:hover,:focus-visible)::before {background:#073cd1}
+        & .blyrics-word-highlight {text-shadow:none}
+        &:is(.blyrics--active,:has([data-word-state=active]),:has(~ .blyrics--line.blyrics--active),:focus-visible,:hover) {
+          --dh-text:#d3d5da; --dh-detail:#e1e2e5;
+          filter:sepia(0) saturate(1) hue-rotate(0deg) opacity(1) blur(0px);
+        }
+        &:has(~ .blyrics--line.blyrics--active):not(.blyrics--active,:has([data-word-state=active])),
+        &.blyrics--active:has([data-word-state=past]):not(:has([data-word-state=active],[data-word-state=upcoming])) {
+          --dh-text:white;
+        }
+        /* A hover highlight starts blue without interpolating through the inactive tint. */
+        &:is(:hover,:focus-visible) {transition-property:none}
+        &:is(:hover,:focus-visible)::before {
+          content:""; inset:1% 0;
+          clip-path:polygon(1% 6%,100% 0,97% 96%,0 100%);
+          background:#073cd1;
+          border:none;animation:none;
+        }
         &, & .blyrics--word { --blyrics-lyric-inactive-color:var(--dh-text) !important; --blyrics-lyric-active-color:white !important; }
         & :is(.blyrics--translated,.blyrics--romanized) {color:var(--dh-detail) !important}
       }
@@ -863,9 +857,75 @@ ytmusic-search-suggestions-section-renderer,
       & #side-panel {max-width:none !important; height:100vh !important}
       &::before {top:calc(-1 * var(--ytmusic-nav-bar-height,64px))}
       &::after {translate:0 calc(-1 * var(--ytmusic-nav-bar-height,64px))}
-      --dh-top-strip:27;
+      --dh-art-right:min(0px, 22vw - 35.7vh);
+      &:not([video-mode],[blyrics-video-mode]) #side-panel {
+        z-index:3;
+        /* Stay sharp through gaps between words even if the line marker moves. */
+        & .blyrics-container > .blyrics--line:has([data-word-state=past]):has([data-word-state=upcoming]) {
+          filter:none;
+          --dh-text:#d3d5da;
+        }
+        /* Paint the light rim directly into the glyphs. The scrollport is
+           tilted, so its local rim center sits lower and farther right. */
+        @supports (animation-timeline:view()) and (background-clip:text) {
+          /* A following line can start while the previous word is still sung.
+             Keep native timing until every timed word has finished. */
+          & .blyrics-container > .blyrics--line:has([data-word-state=past]):not(
+            .blyrics--active, :hover, :focus-visible, :has([data-word-state]:not([data-word-state=past]))
+          ) {
+            --dh-text:white;
+            filter:none;
+            --dh-rim-ink:#3ca7ff;
+            & .blyrics-highlight-run {visibility:hidden}
+          }
+          & .blyrics-container > .blyrics--line:not(:hover,:focus-visible) {
+            /* Add the timed sweep to the glyph color only. The same increment
+               lifts gray to white and navy to sky blue. */
+            & :is(.blyrics-line-main,.blyrics-background-line) {isolation:isolate}
+            & .blyrics-highlight-run {
+              mix-blend-mode:plus-lighter;
+              & .blyrics--word {--blyrics-lyric-active-color:#387b55 !important}
+            }
+            & :is(.blyrics-bidi-run:not(.blyrics-highlight-run),.blyrics-line-main:not(:has(.blyrics-bidi-run)),.blyrics--translated,.blyrics--romanized) {
+              /* Inverse rotation around the scrollport center. The lyric panel
+                 takes 54 of 99 flex units, with equal page gutters. */
+              --panel-center:calc(50vw - 50cqw * 45 / 54);
+              --dx:calc(100vw - var(--dh-art-right) - var(--panel-center) - 100vh * 240 / 1400);
+              --dy:calc(100vh * 178 / 1400 - 50cqh);
+              --cos:cos(var(--dh-angle));
+              --sin:sin(var(--dh-angle));
+              --rim-x:calc(45cqw + var(--dx) * var(--cos) - var(--dy) * var(--sin));
+              --rim-y:calc(50cqh + var(--dx) * var(--sin) + var(--dy) * var(--cos));
+              /* Notch starts at (267,415), relative to disc center (1160,128). */
+              --notch-x:calc(var(--rim-x) - (893 * var(--cos) + 287 * var(--sin)) * 100vh / 1400);
+              --notch-y:calc(var(--rim-y) + (287 * var(--cos) - 893 * var(--sin)) * 100vh / 1400);
+              /* Extend the paint box for descenders without moving the next line. */
+              padding-bottom:.24em;
+              margin-bottom:-.24em;
+              background-image:
+                linear-gradient(transparent 45%,var(--dh-text) 45%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 1400'%3E%3Cpath fill='white' transform='rotate(7 267 415)' d='M267 415L359 435 314 518 331 567 260 671Z'/%3E%3C/svg%3E"),
+                radial-gradient(circle at var(--rim-x) var(--rim-y),
+                  var(--dh-rim-ink,#042caa) 58.92857vh,var(--dh-text) 0 60.92857vh,
+                  var(--dh-rim-ink,#042caa) 0 69.642857vh,var(--dh-text) 0);
+              --notch-offset:calc(var(--notch-y) - 415vh / 14);
+              background-size:100vw 100cqh,100vh 100vh,100vw 100cqh;
+              background-position-x:0,calc(var(--notch-x) - 267vh / 14),0;
+              background-color:var(--dh-text);
+              background-repeat:no-repeat;
+              background-clip:text;
+              -webkit-text-fill-color:transparent;
+              animation:dh-rim-ink linear both;
+              animation-timeline:view(block);
+            }
+          }
+        }
+        & #tab-renderer {
+          mask-image:none !important;
+          clip-path:inset(0 0 20%);
+        }
+      }
       --dh-bottom-strip:20;
-      --dh-near-controls:#0001;
       --dh-below-band:#0002;
       --dh-bottom-fade:#0001;
       /* Use the same slope as the band and the seek rail. Only the info row
@@ -910,18 +970,10 @@ ytmusic-search-suggestions-section-renderer,
         padding-inline-start:4%;
       }
       &:not([video-mode],[blyrics-video-mode]) #main-panel #player:not([video-mode],[is-advertisement-playing]) {
-        --art-size:min(43vw,66vh);
-        --art-center:79vw;
-        --art-left:calc(var(--art-center) - var(--art-size) / 2);
-        /* The band spans 32–85vh at the left edge and rises toward the cover. */
-        --art-top:calc(58.5vh - var(--art-center) * tan(var(--dh-angle)) - var(--art-size) / 2);
-        /* Project the rail's intersection with the artwork onto the gradient axis. */
-        --cut:calc((32vh - var(--art-top)) * cos(var(--dh-angle)) - var(--art-left) * sin(var(--dh-angle)));
-        --axis:calc(180deg - var(--dh-angle));
         position:fixed !important;
-        inset:calc(var(--art-top) - var(--dh-nav-height)) auto auto var(--art-left) !important;
-        width:var(--art-size) !important;
-        height:var(--art-size) !important;
+        inset:calc(-1 * var(--dh-nav-height)) var(--dh-art-right) auto auto !important;
+        width:100vh !important;
+        height:100vh !important;
         max-width:none !important;
         max-height:none !important;
         margin:0 !important;
@@ -930,22 +982,62 @@ ytmusic-search-suggestions-section-renderer,
         scale:1 !important;
         box-shadow:none !important;
         border-radius:0 !important;
-        /* Keep the tint local to the cover and preserve its original luminance. */
         isolation:isolate;
-        mask-image:
-          linear-gradient(var(--axis),#0009,#000c var(--cut),black var(--cut)),
-          linear-gradient(to right,transparent,#0009 12% 88%,transparent),
-          linear-gradient(transparent,black 12% 88%,transparent) !important;
-        mask-composite:intersect !important;
+        /* Start transparent along the entire left edge, including the sleeve. */
+        mask-image:linear-gradient(90deg,transparent, #000 13%) !important;
+        background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-50%201400%201400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22hair%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2342baff%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23166ae0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230727ab%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22coat%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23114bc2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230016ac%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22fabric%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%22-50%22%20width%3D%221400%22%20height%3D%221400%22%3E%3Crect%20y%3D%22-50%22%20width%3D%221400%22%20height%3D%221400%22%20fill%3D%22white%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%201171L434%20988%20642%201103%20712%201049%20905%20996%201075%201043%201092%201007%201243%20978%201346%201003%201400%201046V1350H0Z%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cdefs%3E%0A%0A%3Cmask%20id%3D%22disc%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%22-50%22%20width%3D%221400%22%20height%3D%221400%22%3E%0A%3Ccircle%20cx%3D%221160%22%20cy%3D%22128%22%20r%3D%22975%22%20fill%3D%22white%22%2F%3E%0A%3Ccircle%20cx%3D%221160%22%20cy%3D%22128%22%20r%3D%22839%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%2228%22%2F%3E%0A%3Cpath%20d%3D%22M465%20639Q520%20560%20522%20451L590%20364Q538%20390%20503%20468L543%20365Q624%20299%20748%20252L841%20226Q904%20223%20960%20242L1024%20237%201082%20254%201001%20248Q1070%20268%201137%20316C1215%20353%201266%20384%201285%20448Q1261%20414%201246%20415Q1271%20446%201275%20484L1256%20481Q1282%20534%201289%20665L1319%20795%201302%20785%201316%20825%201167%20571%201091%20911%201050%20977%20878%20968%20864%20987Q765%201006%20703%20943L783%201030Q685%20979%20604%20841L491%20837%20518%20604Z%20M0%201171L434%20988%20642%201103%20712%201049%20905%20996%201075%201043%201092%201007%201243%20978%201346%201003%201400%201046V1350H0Z%22%20fill%3D%22black%22%2F%3E%0A%3Cpath%20d%3D%22M0%201059L234%20853%20309%20760%20338%20770%20453%20650Q608%20648%20688%20831L732%20854%20531%201047%20684%201121%20986%201241%201115%201350H0Z%22%20stroke%3D%22black%22%20stroke-width%3D%2218%22%2F%3E%0A%3Cpath%20d%3D%22M267%20415L359%20435%20314%20518%20331%20567%20260%20671Z%20M933%20875L862%20953%20851%201040%20774%201066%20737%20961Z%22%2F%3E%0A%3C%2Fmask%3E%3C%2Fdefs%3E%0A%3Cg%20mask%3D%22url(%23disc)%22%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M0%20-50H1400V1150H0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23b1bbe9%22%20d%3D%22M0%20775L1400%20626V1150H0Z%20M266%20467Q358%20104%20639%2038Q864%20-12%201085%20233L1070%20848H266Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23172950%22%20opacity%3D%22.55%22%20d%3D%22M0%20360L1400%2022V-50H935L1010%20465%20360%20814Z%22%2F%3E%0A%3Cpath%20fill%3D%22%232189ff%22%20d%3D%22M1310%2095L1360%2019%201397%2037%201383%20152%201330%20209Z%22%2F%3E%0A%3C%2Fg%3E%3Cg%20mask%3D%22url(%23fabric)%22%3E%0A%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M1000%20870L1160%20532%201316%20827%201400%20894V1350H900L1095%20995Z%22%2F%3E%0A%3Cpath%20fill%3D%22%239cfaff%22%20d%3D%22M1185%20600L1232%20697%201181%20824%201054%20955%201094%20855Z%22%2F%3E%0A%3Cpath%20fill%3D%22url(%23hair)%22%20opacity%3D%22.68%22%20d%3D%22M465%20639Q520%20560%20522%20451L590%20364Q538%20390%20503%20468L543%20365Q624%20299%20748%20252L841%20226Q904%20223%20960%20242L1024%20237%201082%20254%201001%20248Q1070%20268%201137%20316C1215%20353%201266%20384%201285%20448Q1261%20414%201246%20415Q1271%20446%201275%20484L1256%20481Q1282%20534%201289%20665L1319%20795%201302%20785%201316%20825%201167%20571%201091%20911%201050%20977%20878%20968%20864%20987Q765%201006%20703%20943L783%201030Q685%20979%20604%20841L491%20837%20518%20604Z%22%2F%3E%0A%3Cpath%20fill%3D%22%230f52b9%22%20opacity%3D%22.36%22%20d%3D%22M718%20264L728%20260%20728%20487H704ZM745%20255L752%20252%20757%20419H748ZM784%20243H795V451H779ZM1001%20240H1010L1020%20437H998ZM1127%20310L1134%20314%201129%20570H1118Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23fff%22%20stroke%3D%22%237c94b4%22%20stroke-width%3D%223%22%20d%3D%22M1136%20439Q1194%20448%201220%20541Q1240%20588%201183%20587L1145%20559Z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23597491%22%20stroke-width%3D%223%22%20d%3D%22M1164%20491Q1218%20564%201167%20535M1163%20544Q1224%20588%201208%20531%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%230446bd%22%20stroke-width%3D%228%22%20d%3D%22M1184%20575C1203%20693%201356%20577%201414%20724%22%2F%3E%0A%3Cpath%20fill%3D%22white%22%20stroke%3D%22%2397acbc%22%20stroke-width%3D%223%22%20d%3D%22M725%20644L1080%20454Q1187%20583%201208%20673C1216%20727%201180%20836%201160%20881Q1140%20938%201042%20950Q952%20969%20876%20927L861%20898%20853%20919%20764%20864%20837%20875%20820%20857%20864%20846Q786%20831%20766%20739Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2391f9ff%22%20d%3D%22M898%20937Q997%20978%201124%20920Q1028%20981%20898%20937M946%20782L965%20788%20972%20800ZM977%20752L993%20751%20979%20768ZM1051%20862Q1068%20827%201084%20845Q1088%20866%201051%20862%22%2F%3E%0A%3Cpath%20fill%3D%22%2305152d%22%20d%3D%22M767%20726Q786%20805%20826%20797Q791%20787%20785%20741L844%20714ZM798%20824L833%20781%20818%20804%20822%20816%20811%20808Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2317eff7%22%20d%3D%22M788%20748Q799%20792%20827%20793L847%20731Z%22%2F%3E%0A%3Cellipse%20cx%3D%22820%22%20cy%3D%22761%22%20rx%3D%2210%22%20ry%3D%226%22%20transform%3D%22rotate(40%20820%20761)%22%2F%3E%0A%3Cpath%20fill%3D%22url(%23hair)%22%20d%3D%22M767%20517L867%20763%20863%20732%20948%20812Q902%20750%20890%20646L1072%20536%201079%20661%201094%20624%201135%20707Q1132%20651%201162%20568L1162%20610Q1187%20487%201143%20410L1021%20323Z%22%2F%3E%0A%3Cpath%20fill%3D%22%2300d9ff%22%20d%3D%22M1152%20428L1189%20495%201166%20409Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23c3ffff%22%20d%3D%22M1018%20861Q989%20814%201083%20784Z%22%2F%3E%0A%3Cpath%20fill%3D%22white%22%20stroke%3D%22%23242738%22%20stroke-width%3D%224%22%20d%3D%22M1023%20866Q1021%20813%201086%20784Q1030%20842%201023%20866Z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23042aa6%22%20stroke-width%3D%2212%22%20d%3D%22M751%20858Q839%20982%201008%20974T1402%201117M923%201019Q940%20976%20899%20912%22%2F%3E%0A%3Cpath%20fill%3D%22%23fff%22%20stroke%3D%22%23abd3df%22%20stroke-width%3D%223%22%20d%3D%22M1090%201017L1218%20868%201280%20925%201236%20854%201322%20825%201401%20874V1200Z%22%2F%3E%0A%3Cpath%20fill%3D%22%237dfaff%22%20d%3D%22M1209%20874L1309%20980%201400%20994%201400%20924%201244%20858%201260%20913Z%22%2F%3E%0A%3Cpath%20d%3D%22M1255%20915L1277%20881%201400%20796V874L1351%20956%201291%20922%201400%201023V1063Z%22%2F%3E%0A%3C%2Fg%3E%3Cpath%20fill%3D%22url(%23coat)%22%20opacity%3D%22.62%22%20d%3D%22M0%201171L434%20988%20642%201103%20712%201049%20905%20996%201075%201043%201092%201007%201243%20978%201346%201003%201400%201046V1350H0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%231154cf%22%20opacity%3D%22.65%22%20d%3D%22M774%201052L985%201095%201100%201040%20918%201016Z%22%2F%3E%3Cpath%20fill%3D%22%2303e8ff%22%20d%3D%22M516%201275L563%201235%20540%201282Z%22%2F%3E%3Cpath%20fill%3D%22%23fc32b5%22%20d%3D%22M884%201185L889%201152%20915%201142%20905%201175Z%22%2F%3E%0A%3C%2Fsvg%3E") center / 100% 100% no-repeat !important;
+        /* Hand and native album art use the portrait's 1400 × 1400 coordinates. */
+        & #song-image, & #song-image #thumbnail {
+          box-sizing:border-box !important;
+          padding:0 !important;
+          margin:0 !important;
+          min-height:0 !important;
+          min-width:0 !important;
+          max-height:none !important;
+          max-width:none !important;
+          aspect-ratio:auto !important;
+          translate:none !important;
+          scale:none !important;
+          rotate:none !important;
+        }
+        & #song-image, &::after {
+          position:absolute !important;
+          inset:0 !important;
+          width:100% !important;
+          height:100% !important;
+          transform-origin:30% 56%;
+          transform:rotate(0deg);
+          @media (prefers-reduced-motion:no-preference) {
+            animation:dh-grip 6s ease-in-out infinite alternate;
+          }
+        }
+        & #song-image {
+          z-index:1;
+          /* Clip in hand coordinates, independent of the native square thumbnail. */
+          clip-path:polygon(42.429% 46.000%, 45.143% 41.429%, 46.000% 38.643%, 47.214% 38.786%, 51.929% 35.500%, 54.071% 32.500%, 56.000% 31.214%, 60.143% 31.929%, 64.929% 29.929%, 70.571% 30.357%, 79.143% 28.643%, 84.214% 28.929%, 86.429% 30.071%, 79.857% 35.857%, 73.571% 45.714%, 70.714% 46.571%, 67.929% 48.071%, 67.357% 46.571%, 65.786% 46.500%, 63.429% 47.857%, 62.143% 47.714%, 60.143% 49.000%, 59.000% 50.571%, 56.071% 50.071%, 50.929% 50.500%, 47.000% 47.857%);
+          background:transparent !important;
+          & #thumbnail {
+            position:absolute !important;
+            inset:0 !important;
+            width:100% !important;
+            height:100% !important;
+            transform:none !important;
+            background:#031448;
+            & > :is(img,svg,.dh-transition) {
+              position:absolute !important;
+              inset:39.5% auto auto 64.4% !important;
+              transform:translate(-50%,-50%) !important;
+              width:46% !important;
+              height:100% !important;
+              object-fit:contain !important;
+            }
+          }
+        }
         &::after {
           content:"";
-          position:absolute;
-          inset:0;
-          z-index:1;
+          z-index:2;
           pointer-events:none;
-          backdrop-filter:none !important;
-          background:linear-gradient(#00dbff,#0041ea);
-          mix-blend-mode:color;
+          background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20-50%201400%201400%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22hair%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2342baff%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23166ae0%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230727ab%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22coat%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23114bc2%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230016ac%22%2F%3E%3C%2FlinearGradient%3E%3Cmask%20id%3D%22fabric%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%220%22%20y%3D%22-50%22%20width%3D%221400%22%20height%3D%221400%22%3E%3Crect%20y%3D%22-50%22%20width%3D%221400%22%20height%3D%221400%22%20fill%3D%22white%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%201059L234%20853%20309%20760%20338%20770%20453%20650Q608%20648%20688%20831L732%20854%20531%201047%20684%201121%20986%201241%201115%201350H0Z%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask%3D%22url(%23fabric)%22%3E%0A%3Cg%20fill%3D%22white%22%20stroke%3D%22%23aebbcf%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20d%3D%22M548%20637L629%20530%20595%20593Q664%20613%20714%20655L787%20650%20825%20657Q863%20609%20889%20619L923%20602%20944%20602%20951%20620%201010%20595%201013%20618Q1060%20535%201104%20561L1073%20609Q1067%20658%201034%20669L950%20723Q932%20735%20856%20743L681%20774Z%22%2F%3E%0A%3Cpath%20d%3D%22M462%20681L536%20612Q547%20603%20562%20609Q669%20665%20709%20759L719%20815%20677%20838Z%22%2F%3E%0A%3Cpath%20d%3D%22M807%20393Q850%20321%20890%20380Q900%20401%20863%20450C836%20483%20817%20458%20844%20391L842%20397Z%22%2F%3E%0A%3Cpath%20d%3D%22M887%20373Q895%20331%20934%20330Q974%20336%20969%20362L943%20438Q935%20463%20911%20451Q888%20440%20908%20368L905%20377%20893%20386Z%22%2F%3E%0A%3Cpath%20d%3D%22M967%20359L997%20325Q1013%20310%201042%20334Q1052%20349%201030%20394C1015%20428%20970%20405%20985%20346L977%20379%20965%20378Z%22%2F%3E%0A%3Cpath%20d%3D%22M1040%20371Q1076%20292%201102%20304Q1114%20310%201105%20353Z%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23276fd4%22%20stroke-width%3D%226%22%20d%3D%22M596%20593Q665%20614%20714%20655L787%20650%20825%20657%20845%20635%20872%20618%20888%20619%20923%20602%20944%20602%20951%20620%20990%20601%201028%20589%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23aaaec0%22%20stroke-width%3D%223%22%20d%3D%22M928%20633L948%20643%201013%20619M1074%20609L1096%20569M990%20388Q1007%20409%201025%20394%22%2F%3E%0A%3Cpath%20fill%3D%22%238ff7ff%22%20d%3D%22M711%20756L938%20730%20714%20773%20717%20811%20680%20833%20680%20817%20709%20801Z%22%2F%3E%0A%3C%2Fg%3E%3Cpath%20fill%3D%22url(%23coat)%22%20opacity%3D%22.62%22%20d%3D%22M0%201059L234%20853%20309%20760%20338%20770%20453%20650Q608%20648%20688%20831L732%20854%20531%201047%20684%201121%20986%201241%201115%201350H0Z%22%2F%3E%0A%3Cpath%20fill%3D%22%230c3bae%22%20opacity%3D%22.3%22%20d%3D%22M209%201008L499%20701%20433%20829%20650%20814%20537%20935Z%22%2F%3E%0A%3C%2Fsvg%3E") center / 100% 100% no-repeat;
         }
       }
       /* Better Lyrics centers the main panel when no lyrics are available.
@@ -959,12 +1051,13 @@ ytmusic-search-suggestions-section-renderer,
           top:calc(56vh - 5vw * tan(var(--dh-angle)) - var(--dh-nav-height));
           transform:translateY(-50%) skewY(calc(-1 * var(--dh-angle)));
           mix-blend-mode:normal;
-          color:#07153e;
+          color:#e4f6ff;
+          text-shadow:none;
           align-items:flex-end;
         }
         & #blyrics-fs-column #blyrics-song-info {text-align:left}
         & #blyrics-song-info > #blyrics-title {
-          color:#07153e;
+          color:#e4f6ff;
           font-size:min(4.4vw,7vh);
           line-height:1.18;
           white-space:normal;
@@ -976,13 +1069,20 @@ ytmusic-search-suggestions-section-renderer,
         }
         & #blyrics-song-info > #blyrics-artist {
           margin-top:1.8vh;
-          padding: .4em 1.2em .45em .8em;
-          background:linear-gradient(108deg,#050b2b 90%,#1539c8 90% 94%,#4cffff 94%);
-          clip-path:polygon(1% 0,100% 0,97% 100%,0 100%);
+          position:relative;
+          isolation:isolate;
+          padding:1.15em 42% 1.15em .8em;
+          &::before {
+            content:"";
+            position:absolute;
+            inset:0;
+            z-index:-1;
+            background:linear-gradient(108deg,#050b2b 76%,#1539c8 76% 83%,#4cffff 83%);
+            clip-path:polygon(0 0,100% 50%,0 100%);
+          }
           color:#97faff;
           font-size:min(1.65vw,2.65vh);
           box-sizing:border-box;
-          padding-right:12%;
         }
         & .blyrics-fs-info-actions {background:#07153e;color:white;border-bottom:2px solid var(--dh-ice)}
       }
@@ -997,7 +1097,6 @@ ytmusic-search-suggestions-section-renderer,
         --dh-track:clamp(5px,.55vh,9px);
         --dh-nav:clamp(360px,35vw,640px);
         --dh-button:clamp(44px,4vw,72px);
-        --dh-start:5vw;
         & .blyrics-progress__bar {
           background:#ffc1cf;
           height:var(--dh-track);
@@ -1012,7 +1111,8 @@ ytmusic-search-suggestions-section-renderer,
         & :is(.blyrics-fs-play,.blyrics-fs-like,.blyrics-fs-dislike) {display:none}
         & .blyrics-fs-transport-slot, & .blyrics-progress__times {
           position:absolute;
-          left:var(--dh-start);
+          left:auto;
+          right:5vw;
           bottom:calc(100% + 10px);
           height:var(--dh-button);
           width:var(--dh-nav);
@@ -1380,4 +1480,14 @@ ytmusic-player-page .blyrics-credits__text {
 ytmusic-player-page .blyrics-footer {
   --blyrics-footer-font-family: var(--dh-detail-type);
   font-family: var(--dh-detail-type);
+}
+
+@keyframes dh-grip {
+  from {transform:rotate(-1.6deg)}
+  to {transform:rotate(.5deg)}
+}
+
+@keyframes dh-rim-ink {
+  from {background-position-y:-100cqh,calc(var(--notch-offset) - 100cqh),-100cqh}
+  to {background-position-y:calc(100% + 100cqh),calc(100% + 100vh + var(--notch-offset)),calc(100% + 100cqh)}
 }
