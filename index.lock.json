@@ -71,6 +71,22 @@
     {
       "builds": [
         {
+          "integrity": "sha256-c4cc75048407cb49d7dd6f261986da411799a3dc5f5616d1e51893f369cb2690",
+          "minVersion": "3.0.2",
+          "path": "themes/cadence",
+          "version": "1.3.1"
+        }
+      ],
+      "commit": "9b7f22a8b84a8432fff2e1c2ff4aea01709e6aa6",
+      "id": "cadence",
+      "integrity": "sha256-c4cc75048407cb49d7dd6f261986da411799a3dc5f5616d1e51893f369cb2690",
+      "locked": "2026-12-20T16:35:47Z",
+      "repo": "oovz/better-lyrics-theme-cadence",
+      "version": "1.3.1"
+    },
+    {
+      "builds": [
+        {
           "integrity": "sha256-2044a0ec90eb2c845015937d07f3eb47d926cf346490111bc70fad351593fabb",
           "minVersion": "2.0.0",
           "path": "themes/clarity-theme",
@@ -554,6 +570,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-20T10:32:14Z",
+  "updated": "2026-12-20T16:36:20Z",
   "version": 1
 }
