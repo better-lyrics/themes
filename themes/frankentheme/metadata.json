@@ -5,7 +5,7 @@
   "creators": ["hyvs125"],
   "minVersion": "3.1.0",
   "hasShaders": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "tags": ["apple-music", "minimal", "dark", "fullscreen", "rounded"],
   "images": ["1.png", "2.png", "3.png"]
 }

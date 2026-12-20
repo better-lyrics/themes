@@ -1,13 +1,14 @@
-/* frankentheme, Minimalism Music x Apple Music, merged theme for BetterLyrics 3.1.0 canary (WebGL renderer)
+/* Minimalism Music x Apple Music, merged theme for BetterLyrics 3.1.0 canary (WebGL renderer)
    Lyrics: Minimalism Music. Title / artist / album / year in the player bar: Apple Music. */
 
 /*
 CREDITS TO:
 Even Better Lyrics Plus (core of this theme)
 Lucid (many stuff here but modified much)
-Apple Music theme by tposejank (lyrics font, colours, layout, animation and dock,
-  picking-source menu colours, bold font, chips, 3-dot menu layout,
-  artist profile + album / EP / single pages)
+Apple Music (The previous & next button icons)
+Apple Music theme by tposejank (lyrics font, colours, layout, animation and dock)
+Apple Music (Newest): picking-source menu colours, bold font, chips, 3-dot menu layout,
+  artist profile + album / EP / single pages
 Minimalism Music (lyrics)
 */
 
@@ -3570,6 +3571,151 @@ ytmusic-player-page[player-fullscreened][video-mode]:not([blyrics-video-mode]):n
   top: calc(16px - var(--fs-shift-y) - var(--fs-video-shift-y) - var(--fs-square-shift-y));
 }
 
+}
+
+
+/* =====================================================================
+   NEW PLAYER BAR (YouTube Music A/B test: feature flag music_web_enable_wiz_miniplayer)
+   ---------------------------------------------------------------------
+   Some accounts get a redesigned bottom bar. The old <ytmusic-player-bar> is replaced by
+   <ytmusic-miniplayer slot="player-bar"> (cover + <ytmusic-track-info> on the left,
+   <ytmusic-wiz-player-controls> in the middle, time / like pill / volume / menu on the right).
+   Every rule above that starts with ytmusic-player-bar or uses a ".something.ytmusic-player-bar"
+   class never matched it, so in this layout: the bar stayed visible in fullscreen, shuffle and
+   repeat were not lifted into the controls row, and the bar had none of the Apple styling.
+   The rules below repeat the important ones for the new bar and leave the old bar untouched,
+   so both layouts work. Class names come from public reports of the new DOM
+   (.ytmusicPlayerControls{Shuffle,Repeat}Button, aria-pressed for the on / off state).
+   ===================================================================== */
+
+/* --- fullscreen: the new bar is invisible and untouchable, like the old one -------------- */
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer,
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer * {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+          backdrop-filter: none !important;
+  contain: none !important;
+  will-change: auto !important;
+}
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer { z-index: 1000 !important; }
+
+/* --- the two buttons that survive: shuffle on the left edge of the transport row, repeat on
+       the right edge (same places as with the old bar) ------------------------------------ */
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton) {
+  visibility: visible !important;
+  pointer-events: auto !important;
+  position: fixed !important;
+  z-index: 1000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: var(--ctl-hit) !important;
+  height: var(--ctl-hit) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #fff !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: var(--ctl-dim) !important;
+  transition: opacity 320ms cubic-bezier(0.4, 0, 0.2, 1), scale 0.15s ease !important;
+  top: calc((anchor(--fs-tslot top, 50%) + anchor(--fs-tslot bottom, 50%)) / 2 - var(--ctl-hit) / 2) !important;
+}
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer .ytmusicPlayerControlsShuffleButton {
+  left: calc(anchor(--fs-tslot left, 4vw) - (var(--ctl-hit) - 4 * var(--sp-u)) / 2) !important;
+}
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer .ytmusicPlayerControlsRepeatButton {
+  left: calc(anchor(--fs-tslot right, 50vw) + (var(--ctl-hit) - 4 * var(--sp-u)) / 2 - var(--ctl-hit)) !important;
+}
+
+/* whatever sits inside the two wrappers (the real <button>) stays visible, clickable, and fills
+   the wrapper, so the click lands on YouTube's own button */
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton) * {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton) :is(button, [role="button"]) {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: transparent !important;
+}
+
+/* native glyph out, Apple glyph in (a mask, so it follows the colour) */
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton) :is(svg, img, yt-icon, .yt-spec-icon-shape) { opacity: 0 !important; }
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-shuffle) center / contain no-repeat;
+          mask: var(--icon-shuffle) center / contain no-repeat;
+}
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer .ytmusicPlayerControlsShuffleButton::before { width: var(--sp-shuffle-box); height: var(--sp-shuffle-box); }
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer .ytmusicPlayerControlsRepeatButton::before {
+  width: var(--sp-repeat-box);
+  height: var(--sp-repeat-box);
+  -webkit-mask-image: var(--icon-repeat);
+          mask-image: var(--icon-repeat);
+}
+/* repeat one (the label is YouTube's own; this matches the English label) */
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer .ytmusicPlayerControlsRepeatButton:is(:has([aria-label*="one" i]), [aria-label*="one" i])::before {
+  -webkit-mask-image: var(--icon-repeat-one);
+          mask-image: var(--icon-repeat-one);
+}
+
+/* on = full white, off = dimmed; hover = full white */
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton):hover,
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton):is(:has([aria-pressed="true"]), [aria-pressed="true"]) {
+  opacity: 1 !important;
+}
+#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton):active { scale: 0.92; }
+
+/* --- they leave together with the controls strip, and during ads / when fullscreen controls
+       are off (same conditions as for the old bar) -------------------------------------- */
+html:not([blyrics-fs-controls-pinned]) #layout#layout[player-fullscreened]:not([blyrics-dfs])[show-fullscreen-controls]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#layout#layout[player-fullscreened]:has(#blyrics-fs-controls[data-ad]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton),
+html[blyrics-no-fs-controls] #layout#layout[player-fullscreened]:has(#blyrics-fs-controls):not(:has([blyrics-karaoke])):not([blyrics-karaoke]) ytmusic-miniplayer :is(.ytmusicPlayerControlsShuffleButton, .ytmusicPlayerControlsRepeatButton) {
+  display: none !important;
+}
+
+/* --- karaoke: the new bar pops out like the old one (the wrapper rules above already
+       cover [slot="player-bar"]) ----------------------------------------------------------- */
+#layout[player-fullscreened]:has(ytmusic-player-page[blyrics-karaoke]) ytmusic-miniplayer {
+  visibility: visible !important;
+  transform: none !important;
+}
+
+/* --- normal view: Apple look for the new bar --------------------------------------------
+   Same bold Apple face as the old bar, and the title / artist block in Apple's pill
+   (white 10%, 4px corners, as wide as its text). The rest of the new layout (controls in the
+   middle, time / like pill / volume / menu on the right) is left as YouTube builds it. */
+ytmusic-miniplayer,
+ytmusic-miniplayer * { font-family: var(--apple-font) !important; }
+
+ytmusic-miniplayer ytmusic-track-info {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  min-width: 0;
+  padding-inline: 10px 14px;
+  align-self: center;
+  box-sizing: border-box;
 }
 
 
