@@ -1,0 +1,16 @@
+{
+  "repo": "hyvs125/frankentheme",
+  "id": "frankentheme",
+  "version": "1.0.2",
+  "commit": "1f26fe236081b7777aec4b0abd494a6306cc8a11",
+  "integrity": "sha256-720b5a613ff7632cb9965720d39fbbe9fec6e663366dacb1843103b23ba301ef",
+  "locked": "2026-12-20T10:07:41Z",
+  "builds": [
+    {
+      "version": "1.0.2",
+      "minVersion": "3.1.0",
+      "path": "themes/frankentheme",
+      "integrity": "sha256-720b5a613ff7632cb9965720d39fbbe9fec6e663366dacb1843103b23ba301ef"
+    }
+  ]
+}
