@@ -1,0 +1,23 @@
+{
+  "version": "2.0",
+  "settings": {
+    "enabled": true,
+    "kawarpOpacity": 0.85,
+    "kawarpWarpIntensity": 1.35,
+    "kawarpBlurPasses": 6,
+    "kawarpAnimationSpeed": 0.65,
+    "kawarpTransitionDuration": 1400,
+    "kawarpSaturation": 1.35,
+    "kawarpDithering": 0.008,
+    "kawarpAudioScaleBoost": 1.15,
+    "audioResponsive": true,
+    "audioSpeedMultiplier": 1.65,
+    "audioBeatThreshold": 0.78,
+    "pauseOnInactive": true,
+    "showOnBrowsePages": true,
+    "autoDimBrightArtwork": true,
+    "autoDimStrength": 0.48,
+    "enableAnimatedArt": false,
+    "videoEnabled": false
+  }
+}

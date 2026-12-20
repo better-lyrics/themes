@@ -97,6 +97,23 @@
     {
       "builds": [
         {
+          "integrity": "sha256-6d9a75e014fdfd4e2323fe6523b858390114a1f72f6ef36b33ffdad294675141",
+          "minVersion": "3.0.0",
+          "path": "themes/dark-hour",
+          "version": "1.1.5"
+        }
+      ],
+      "commit": "4386aeacfdaddab26fee7a3d5c955ed9bb9240c4",
+      "discussion": 142,
+      "id": "dark-hour",
+      "integrity": "sha256-6d9a75e014fdfd4e2323fe6523b858390114a1f72f6ef36b33ffdad294675141",
+      "locked": "2026-12-19T13:29:33Z",
+      "repo": "stoy109/P3RBLTheme",
+      "version": "1.1.5"
+    },
+    {
+      "builds": [
+        {
           "integrity": "sha256-707e06cb3010667e45509916eef7fa66e5ca871cadf71c2bd377bd4ba1998542",
           "minVersion": "2.0.5.6",
           "path": "themes/darky",
@@ -171,6 +188,23 @@
       "locked": "2026-03-12T23:15:36Z",
       "repo": "decipher3114/better-lyrics-expressive",
       "version": "1.3.4"
+    },
+    {
+      "builds": [
+        {
+          "integrity": "sha256-bcbdf2437d37dcf33969463410745e126fe0e11cfddbc8c2bd7fb3021aaf204f",
+          "minVersion": "3.1.0",
+          "path": "themes/frankentheme",
+          "version": "1.0.4"
+        }
+      ],
+      "commit": "5f0bce3cd79f1564cfd1b28555c0cee5df4d197d",
+      "discussion": 145,
+      "id": "frankentheme",
+      "integrity": "sha256-bcbdf2437d37dcf33969463410745e126fe0e11cfddbc8c2bd7fb3021aaf204f",
+      "locked": "2026-12-20T10:31:42Z",
+      "repo": "hyvs125/frankentheme",
+      "version": "1.0.4"
     },
     {
       "builds": [
@@ -520,6 +554,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-14T04:25:52Z",
+  "updated": "2026-12-20T10:32:14Z",
   "version": 1
 }
