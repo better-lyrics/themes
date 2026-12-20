@@ -1,0 +1,30 @@
+{
+  "version": "2.0",
+  "settings": {
+    "enabled": true,
+    "kawarpOpacity": 0.69,
+    "kawarpWarpIntensity": 0.85,
+    "kawarpBlurPasses": 7,
+    "kawarpAnimationSpeed": 0.18,
+    "kawarpTransitionDuration": 1200,
+    "kawarpSaturation": 1.65,
+    "kawarpDithering": 0.006,
+    "audioResponsive": false,
+    "autoDimBrightArtwork": true,
+    "autoDimStrength": 0.48,
+    "videoEnabled": true,
+    "videoOpacity": 0.62,
+    "videoWarpIntensity": 0.75,
+    "videoBlurPasses": 6,
+    "videoSampleWidth": 160,
+    "videoSampleHeight": 90,
+    "videoFrameRate": 15,
+    "videoSaturation": 1.4,
+    "videoAnimationSpeed": 0.2,
+    "videoColorResponse": 500,
+    "videoAudioResponsive": false,
+    "pauseOnInactive": true,
+    "showOnBrowsePages": false,
+    "enableAnimatedArt": false
+  }
+}

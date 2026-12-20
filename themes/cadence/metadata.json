@@ -1,0 +1,27 @@
+{
+  "id": "cadence",
+  "title": "Cadence",
+  "description": "An Apple Music–inspired theme for YouTube Music. Switch between light and dark, keep the player in reach, and follow fullscreen lyrics beside the album cover.",
+  "creators": [
+    "oovz"
+  ],
+  "minVersion": "3.0.2",
+  "hasShaders": true,
+  "version": "1.3.1",
+  "tags": [
+    "apple-music",
+    "light",
+    "minimal",
+    "fullscreen",
+    "lyrics",
+    "shaders"
+  ],
+  "images": [
+    "01-sunburn.jpg",
+    "03-player.jpg",
+    "04-home.jpg",
+    "05-album.jpg",
+    "06-search.jpg",
+    "07-artist.jpg"
+  ]
+}
