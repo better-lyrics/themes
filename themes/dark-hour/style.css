@@ -1,5 +1,5 @@
 /* P3R BL Theme   /   Persona 3 Reload inspired theme for Better Lyrics
-   Import this file in Edit CSS. No external resources.
+   Import this file in Edit CSS.
 
 blyrics-target-scroll-pos-ratio = 0.42;
 blyrics-line-scroll-duration = 470ms;
@@ -11,30 +11,15 @@ blyrics-letter-wave = false;
 blyrics-swipe-lead-ratio = 0.06;
 blyrics-swipe-duration-ratio = 1.36;
 */
-/* Local PostScript names also work when the OS uses Japanese family names. */
-@font-face {
-  font-family: "DH Skip";
-  src: local("SkipStd-B"), local("FOT-Skip Std B");
-  font-weight: 700;
-}
-@font-face {
-  font-family: "DH Rodin";
-  src: local("RodinPro-DB"), local("FOT-Rodin Pro DB");
-  font-weight: 600;
-}
-@font-face {
-  font-family: "DH New Rodin";
-  src: local("NewRodinPro-DB"), local("FOT-NewRodin Pro DB");
-  font-weight: 600;
-}
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,600;0,700;1,700&family=M+PLUS+1:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap");
 @font-face {
   font-family: "DH Space";
   src: local("BMspaceA9"), local("BM space A9");
 }
 :root {
-  --dh-lead: "DH Skip", "FOT-Skip Std", Satoshi, "Noto Sans", sans-serif;
-  --dh-menu-type: "DH Rodin", "FOT-Rodin Pro", "Arial Narrow", Arial, sans-serif;
-  --dh-detail-type: "DH New Rodin", "FOT-NewRodin Pro", Roboto, Arial, sans-serif;
+  --dh-lead: "Zen Kaku Gothic New", "M PLUS 1", sans-serif;
+  --dh-menu-type: "Barlow Semi Condensed", "M PLUS 1", Arial, sans-serif;
+  --dh-detail-type: "M PLUS 1", Roboto, Arial, sans-serif;
   --dh-ink: #020d37;
   --dh-menu: #041440;
   --dh-pink: #ff477a;
@@ -56,6 +41,164 @@ blyrics-swipe-duration-ratio = 1.36;
   --blyrics-highlight-glow-radius-to: 0;
   --blyrics-highlight-color: #ffffff36;
   --blyrics-lyric-scroll-timing-function: var(--dh-cut);
+}
+
+html[data-dh-smooth-scroll] .blyrics-container {
+  --blyrics-target-scroll-pos-ratio: .55 !important;
+  --blyrics-line-scroll-duration: 0ms !important;
+  --blyrics-line-scroll-above-duration: 0ms !important;
+  --blyrics-line-scroll-active-duration: 0ms !important;
+  --blyrics-line-scroll-below-duration: 0ms !important;
+}
+
+html[data-dh-smooth-scroll] .blyrics-container > .blyrics--line {
+  transform: none !important;
+  translate: none !important;
+}
+
+html[data-dh-smooth-scroll] #side-panel #tab-renderer {
+  scroll-behavior: auto !important;
+}
+
+html[data-dh-smooth-scroll] :is(.autoscroll-resume-button, .braccato-autoscroll-btn, #autoscroll-resume-wrapper, .autoscroll-resume-wrapper) {
+  display: none !important;
+}
+
+.dh-resume-scroll {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  z-index: 20;
+  padding: 7px 22px 7px 20px;
+  border: 0;
+  border-left: 4px solid var(--dh-ice);
+  background: #041440eb;
+  color: #e9fbff;
+  font-family: var(--dh-menu-type);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+  box-shadow: 0 6px 20px #020d3799;
+  transform: translate(-50%, -10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, transform .24s var(--dh-cut), background-color .16s ease, color .16s ease;
+}
+
+ytmusic-player-page[player-fullscreened] .dh-resume-scroll {
+  top: 28px;
+}
+
+.dh-resume-scroll[data-visible] {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dh-resume-scroll:is(:hover, :focus-visible) {
+  background: #0d4ef2;
+  color: #fff;
+  outline: none;
+}
+
+/* Instrumental break line: custom merged ♪ + horizontal P3R progress bar in CSS-only mode,
+   clean blank spacer when the continuous-scroll userscript is active. */
+ytmusic-player-page .blyrics-container > .blyrics--line:is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+) {
+  display: flex;
+  align-items: center;
+}
+html:not([data-dh-smooth-scroll]) ytmusic-player-page .blyrics-container > .blyrics--line:is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+) > :not(style) {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+ytmusic-player-page .blyrics-container > .blyrics--line:is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+)::after {
+  content: "";
+  display: block;
+  flex: none;
+  height: 1.2em;
+  width: calc(1.2em * 260 / 24);
+  max-width: 100%;
+  background-color: rgb(255 255 255 / .26);
+  background-image: linear-gradient(90deg, #fff, #fff);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  background-position: left center;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 24'%3E%3Cpath d='M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z' fill='white'/%3E%3Crect x='26' y='10.5' width='232' height='3' rx='1.5' fill='white'/%3E%3C/svg%3E") left center / 100% 100% no-repeat;
+  opacity: .75;
+  transition: opacity .25s ease, filter .25s ease;
+}
+ytmusic-player-page .blyrics-container > .blyrics--line:has(~ .blyrics--line.blyrics--active):is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+)::after {
+  background-size: 100% 100%;
+  opacity: 1;
+}
+ytmusic-player-page .blyrics-container > .blyrics--line.blyrics--active:is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+)::after {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgb(255 255 255 / .55));
+  animation: dh-inst-progress var(--blyrics-duration, 10s) linear both;
+}
+@keyframes dh-inst-progress {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+html[data-dh-smooth-scroll] ytmusic-player-page .blyrics-container > .blyrics--line:is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+) {
+  min-height: var(--dh-inst-h, 24vh);
+  cursor: pointer;
+}
+html[data-dh-smooth-scroll] ytmusic-player-page .blyrics-container > .blyrics--line:is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+) > :not(style),
+html[data-dh-smooth-scroll] ytmusic-player-page .blyrics-container > .blyrics--line:is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+)::after {
+  display: none;
+}
+html[data-dh-smooth-scroll] ytmusic-player-page .blyrics-container > .blyrics--line:is(
+  [data-instrumental],
+  .blyrics--instrumental,
+  :has(.blyrics--instrumental-icon, .blyrics-instrumental-icon)
+):is(:hover, :focus-visible)::before {
+  inset: auto 0 !important;
+  top: 50% !important;
+  height: 2.1em !important;
+  translate: 0 -50%;
+  background: linear-gradient(90deg, rgb(7 60 209 / .55), rgb(7 60 209 / .18) 70%, transparent) !important;
+  border-left: 4px solid var(--dh-ice) !important;
+  clip-path: polygon(0 0, 100% 0, 97% 100%, 0 100%) !important;
 }
 
 .blyrics-container {
@@ -852,6 +995,8 @@ ytmusic-search-suggestions-section-renderer,
         height:100% !important;
         width:100% !important;
         min-height:0 !important;
+        scrollbar-width:none;
+        &::-webkit-scrollbar {display:none}
         rotate:max(-7deg,atan2(-18vh,100vw));
         isolation:isolate;
         /* Fade the lyric pixels at the scrollport edges. */
@@ -923,7 +1068,7 @@ ytmusic-search-suggestions-section-renderer,
             --dh-rim-ink:#3ca7ff;
             & .blyrics-highlight-run {visibility:hidden}
           }
-          & .blyrics-container > .blyrics--line:not(:hover,:focus-visible) {
+          & .blyrics-container > .blyrics--line:is(.blyrics--active,:has([data-word-state=past]),:has(~ .blyrics--line.blyrics--active)):not(:hover,:focus-visible) {
             /* Add the timed sweep to the glyph color only. The same increment
                lifts gray to white and navy to sky blue. */
             & :is(.blyrics-line-main,.blyrics-background-line) {isolation:isolate}
@@ -960,10 +1105,20 @@ ytmusic-search-suggestions-section-renderer,
               background-size:100vw 100cqh;
               background-color:var(--dh-text);
               background-repeat:no-repeat;
-              background-clip:text;
-              -webkit-text-fill-color:transparent;
+              background-clip:text !important;
+              -webkit-background-clip:text !important;
+              -webkit-text-fill-color:transparent !important;
               animation:dh-rim-ink linear both;
               animation-timeline:view(block);
+            }
+            & .blyrics--romanized {
+              display:block !important;
+              width:100% !important;
+              max-width:none !important;
+              align-self:stretch !important;
+              padding-inline:0 !important;
+              margin-inline:0 !important;
+              border-radius:0 !important;
             }
           }
         }
@@ -1055,6 +1210,7 @@ ytmusic-search-suggestions-section-renderer,
           transform-origin:30% 56%;
           transform:rotate(0deg);
           @media (prefers-reduced-motion:no-preference) {
+            will-change:transform;
             animation:dh-grip 6s ease-in-out infinite alternate;
           }
         }
