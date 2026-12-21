@@ -78,6 +78,7 @@
         }
       ],
       "commit": "9b7f22a8b84a8432fff2e1c2ff4aea01709e6aa6",
+      "discussion": 146,
       "id": "cadence",
       "integrity": "sha256-c4cc75048407cb49d7dd6f261986da411799a3dc5f5616d1e51893f369cb2690",
       "locked": "2026-12-20T16:35:47Z",
@@ -570,6 +571,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-20T19:41:53Z",
+  "updated": "2026-12-21T11:58:03Z",
   "version": 1
 }
