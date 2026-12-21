@@ -12,6 +12,8 @@
 // positional. Never cross them: a theme version run through the extension comparator
 // drops the newer build off the staircase and deletes its snapshot dir.
 
+export const NATIVE_LAYOUT_VERSION = "3.2.0";
+
 function parseExtensionVersion(version) {
   const parts = String(version)
     .replace(/-.*$/, "")
@@ -35,6 +37,11 @@ export function extensionVersionCompare(a, b) {
     if (pa.release[i] !== pb.release[i]) return pa.release[i] - pb.release[i];
   }
 
+  // Native layout shipped in 3.2.0.0 before 3.2.0.1. Keep that baseline
+  // available when a theme starts requiring a later 3.2.0 canary.
+  if (pa.release.join(".") === NATIVE_LAYOUT_VERSION) {
+    return (pa.canary ?? 0) - (pb.canary ?? 0);
+  }
   if (pa.canary === pb.canary) return 0;
   if (pa.canary === null) return 1;
   if (pb.canary === null) return -1;

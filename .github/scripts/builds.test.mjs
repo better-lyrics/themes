@@ -204,3 +204,21 @@ test("computeBuilds: builds[] always sorted by version DESC", () => {
   const sorted = [...versions].sort((a, b) => extensionVersionCompare(b, a));
   assert.deepEqual(versions, sorted);
 });
+
+test("publishing native layout and then a canary preserves both earlier builds", () => {
+  const legacy = { version: "1.0.0", minVersion: "3.0.2", integrity: "old" };
+  const native = { version: "2.0.0", minVersion: "3.2.0", integrity: "native" };
+  const canary = { version: "2.1.0", minVersion: "3.2.0.2", integrity: "canary" };
+  const first = computeBuilds([], legacy, "example");
+  const second = computeBuilds(first.builds, native, "example");
+  const third = computeBuilds(second.builds, canary, "example");
+
+  assert.equal(second.snapshot.path, "themes/example/v/1.0.0");
+  assert.equal(third.snapshot.path, "themes/example/v/2.0.0");
+  assert.deepEqual(third.deletions, []);
+  const resolve = ext => third.builds.find(b => extensionVersionCompare(ext, b.minVersion) >= 0);
+  assert.equal(resolve("3.0.2").version, legacy.version);
+  assert.equal(resolve("3.2.0.0").version, native.version);
+  assert.equal(resolve("3.2.0.1-canary").version, native.version);
+  assert.equal(resolve("3.2.0.2").version, canary.version);
+});

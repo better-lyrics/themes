@@ -116,10 +116,7 @@ jobs:
       - name: Validate theme
         id: validate
         run: |
-          OUTPUT=$(NO_COLOR=1 npx create-bl-theme@latest validate theme-repo 2>&1 | sed 's/\x1b\[[0-9;]*m//g')
-          echo "$OUTPUT"
-
-          if echo "$OUTPUT" | grep -qi "error\|failed"; then
+          if ! node .github/scripts/validate-theme.mjs theme-repo; then
             echo "error=Theme validation failed" >> $GITHUB_OUTPUT
             exit 1
           fi
@@ -171,11 +168,16 @@ jobs:
           # the latest hash does not change when snapshots come and go.
           INTEGRITY=$(find "themes/$THEME_ID" -path "themes/$THEME_ID/v" -prune -o -type f -exec sha256sum {} \; | sort | sha256sum | cut -d' ' -f1)
 
-          # Prior reachable builds[] for this theme, read from its OLD build.json
-          # (stashed in .outgoing/ above). Empty array if absent. NOTE: .outgoing
-          # must stay populated until this read; clearing it earlier would silently
-          # reset the build staircase to [].
-          PRIOR_BUILDS=$(jq -c '.builds // []' .outgoing/build.json 2>/dev/null || echo '[]')
+          # Never publish over an existing theme without its snapshot history.
+          PRIOR_BUILDS='[]'
+          if [ -d .outgoing ]; then
+            PRIOR_BUILDS=$(jq -ce --arg path "themes/$THEME_ID" '
+              .builds | select(type == "array" and any(.path == $path))
+            ' .outgoing/build.json) || {
+              echo "::error::Missing current build for $THEME_ID"
+              exit 1
+            }
+          fi
 
           # The stash is theme content only; build.json/discussion.json are registry
           # metadata, not part of a version snapshot.
@@ -439,10 +441,7 @@ jobs:
             fi
 
             # Validate theme
-            OUTPUT=$(NO_COLOR=1 npx create-bl-theme@latest validate theme-repo 2>&1 | sed 's/\x1b\[[0-9;]*m//g')
-            echo "$OUTPUT"
-
-            if echo "$OUTPUT" | grep -qi "error\|failed"; then
+            if ! node .github/scripts/validate-theme.mjs theme-repo; then
               echo "::error::Validation failed for $repo"
               FAILED="$FAILED$repo\n"
               rm -rf theme-repo

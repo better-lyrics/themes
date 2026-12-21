@@ -37,7 +37,7 @@ Your theme repo must include these files:
 ```
 your-theme-repo/
 ├── metadata.json    # Theme info (required)
-├── style.css        # Your CSS (required)
+├── style.rics       # Your theme styles (or style.css)
 ├── DESCRIPTION.md   # Rich description (optional - takes precedence over metadata.json)
 ├── cover.png        # Cover image (optional - first image used if missing)
 ├── shader.json      # Shader config (optional)
@@ -116,9 +116,13 @@ Once installed, just bump the `version` in your `metadata.json` and push - your 
 
 You set two version fields in `metadata.json`. `version` is your theme's release number. `minVersion` is the lowest Better Lyrics version your theme needs to work.
 
-The store keeps your older builds, not just the newest one. When you raise `minVersion` in a release, the previous build stays available for people who are still on an older extension and can't run the new one yet. Anyone new enough gets your latest build.
+If your `style.rics` or `style.css` uses an `@lyrics` block, the registry requires `minVersion` of `3.2.0` or later. Use `3.2.0` for the first native layout build (`3.2.0.0`). If you need a feature introduced in a later canary, use its full version, such as `3.2.0.2`.
 
-That makes raising `minVersion` safe. You can use newer extension features in your latest build without breaking people who haven't updated, because they keep the last build that worked for them instead of being handed one that won't run.
+Test native `@lyrics` properties and formulas in the Better Lyrics editor. The registry checks the minimum version and validates the surrounding RICS separately.
+
+When you raise `minVersion`, the store keeps the previous build for people who still need it. Anyone new enough gets your latest build.
+
+This protection applies to Marketplace installs. Better Lyrics 3.0.2 fetches direct GitHub installs from the selected branch without checking `minVersion`. If you share a direct install link, keep a compatible branch available for those users.
 
 You don't list builds or write any compatibility range. Bump `version`, set `minVersion`, push. The store figures out which build each user gets.
 
