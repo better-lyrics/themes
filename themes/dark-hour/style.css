@@ -39,7 +39,7 @@ blyrics-swipe-duration-ratio = 1.36;
   --blyrics-lyric-highlight-fade-out-duration: .32s;
   --blyrics-highlight-glow-radius-from: .24em;
   --blyrics-highlight-glow-radius-to: 0;
-  --blyrics-highlight-color: #ffffff36;
+  --blyrics-highlight-color: transparent;
   --blyrics-lyric-scroll-timing-function: var(--dh-cut);
 }
 
@@ -202,12 +202,9 @@ html[data-dh-smooth-scroll] ytmusic-player-page .blyrics-container > .blyrics--l
 }
 
 .blyrics-container {
-  /* Keep the timed highlight and scrolling independent of text motion. */
+  /* Keep line-scale and word-wobble off; allow native letter-wave + glow. */
   --blyrics-animate-word-wobble: 0 !important;
   --blyrics-animate-line-scale: 0 !important;
-  --blyrics-letter-wave-transform: none;
-  --blyrics-letter-wave-settle: none;
-  --blyrics-letter-wave-emphasis-scale: 1;
   --blyrics-text-color: #cfeaff;
   --blyrics-inactive-opacity: .7;
   --blyrics-fade: 9%;
@@ -227,7 +224,6 @@ html[data-dh-smooth-scroll] ytmusic-player-page .blyrics-container > .blyrics--l
   --blyrics-lyric-inactive-color: #91bce7;
   --blyrics-translated-active-color: #fff;
   --blyrics-romanized-active-color: #fff;
-  --blyrics-active-text-shadow: none;
   --blyrics-line-active-bg-color: transparent;
   --blyrics-line-active-border-color: transparent;
   --blyrics-line-border-width: 1px;
@@ -237,7 +233,7 @@ html[data-dh-smooth-scroll] ytmusic-player-page .blyrics-container > .blyrics--l
 .blyrics-container .blyrics--word {
   --blyrics-lyric-active-color: #fff;
   --blyrics-lyric-inactive-color: #91bce7;
-  --blyrics-glow-color: #ffffff40;
+  --blyrics-glow-color: transparent;
 }
 .blyrics-container :is(.blyrics--translated, .blyrics--romanized) {
   font-family: var(--dh-detail-type);
@@ -360,7 +356,8 @@ ytmusic-player-page #side-panel tp-yt-paper-tab[aria-selected="true"] {
     --blyrics-animate-instrumental: 0;
   }
   ytmusic-player-page::before, ytmusic-player-page::after,
-  ytmusic-player-page .blyrics-container > .blyrics--line::before {
+  ytmusic-player-page .blyrics-container > .blyrics--line::before,
+  .blyrics-container .blyrics--word.blyrics-word-highlight[data-long-word="true"]::after {
     animation: none !important;
   }
 }
@@ -780,15 +777,62 @@ ytmusic-search-suggestions-section-renderer,
 }
 
 .blyrics-container .blyrics--line:has([data-word-state="active"]) {
-  --blyrics-lyric-inactive-color: #beebff;
+  --blyrics-lyric-inactive-color: #8bb0d6;
 }
 .blyrics-container .blyrics--line:has([data-word-state="active"]) .blyrics--word {
-  --blyrics-lyric-inactive-color: #beebff;
+  --blyrics-lyric-inactive-color: #8bb0d6;
 }
-.blyrics-container :is(.blyrics--word, .blyrics--letter) {
+.blyrics-container .blyrics--word {
   transform: none !important;
   translate: none !important;
   scale: none !important;
+}
+
+/* Luminous glow only on sustained/letter-wave words (data-long-word="true"):
+   sweeps in with the word while active, then wipes out left-to-right on past. */
+@keyframes dh-glow-out {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+  }
+}
+.blyrics-container .blyrics--word.blyrics-word-highlight[data-long-word="true"]:is([data-word-state="active"], [data-word-state="past"])::after {
+  content: attr(data-content);
+  position: absolute;
+  inset: -1em;
+  padding: 1em;
+  pointer-events: none;
+  white-space: inherit;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 .32em rgb(255 255 255 / .48);
+}
+.blyrics-container .blyrics--word.blyrics-word-highlight[data-long-word="true"][data-word-state="active"]::after {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 calc(1em + (100% - 2em) * var(--lyric-transition-amount-start)),
+    transparent calc(1em + (100% - 2em) * var(--lyric-transition-amount-end) + 1px)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 calc(1em + (100% - 2em) * var(--lyric-transition-amount-start)),
+    transparent calc(1em + (100% - 2em) * var(--lyric-transition-amount-end) + 1px)
+  );
+}
+.blyrics-container .blyrics--word.blyrics-word-highlight[data-long-word="true"][data-word-state="past"]::after {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0% 42%, #000 58% 100%);
+  mask-image: linear-gradient(90deg, transparent 0% 42%, #000 58% 100%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  animation: dh-glow-out .55s ease-out forwards;
 }
 
 /* Albums and playlists own their two-column layout, lazy loading and row controls. */
@@ -1022,9 +1066,8 @@ ytmusic-search-suggestions-section-renderer,
         @media (prefers-reduced-motion:no-preference) {
           transition:filter .36s ease-in-out;
         }
-        & .blyrics-word-highlight {text-shadow:none}
         &:is(.blyrics--active,:has([data-word-state=active]),:has(~ .blyrics--line.blyrics--active),:focus-visible,:hover) {
-          --dh-text:#d3d5da; --dh-detail:#e1e2e5;
+          --dh-text:#95a3ba; --dh-detail:#e1e2e5;
           filter:sepia(0) saturate(1) hue-rotate(0deg) opacity(1) blur(0px);
         }
         &:has(~ .blyrics--line.blyrics--active):not(.blyrics--active,:has([data-word-state=active])),
@@ -1053,7 +1096,7 @@ ytmusic-search-suggestions-section-renderer,
         /* Stay sharp through gaps between words even if the line marker moves. */
         & .blyrics-container > .blyrics--line:has([data-word-state=past]):has([data-word-state=upcoming]) {
           filter:none;
-          --dh-text:#d3d5da;
+          --dh-text:#95a3ba;
         }
         /* Paint the light rim directly into the glyphs. The scrollport is
            tilted, so its local rim center sits lower and farther right. */
@@ -1065,7 +1108,7 @@ ytmusic-search-suggestions-section-renderer,
           ) {
             --dh-text:white;
             filter:none;
-            --dh-rim-ink:#3ca7ff;
+            --dh-rim-ink:#6ea7ff;
             & .blyrics-highlight-run {visibility:hidden}
           }
           & .blyrics-container > .blyrics--line:is(.blyrics--active,:has([data-word-state=past]),:has(~ .blyrics--line.blyrics--active)):not(:hover,:focus-visible) {
@@ -1074,7 +1117,7 @@ ytmusic-search-suggestions-section-renderer,
             & :is(.blyrics-line-main,.blyrics-background-line) {isolation:isolate}
             & .blyrics-highlight-run {
               mix-blend-mode:plus-lighter;
-              & .blyrics--word {--blyrics-lyric-active-color:#387b55 !important}
+              & .blyrics--word {--blyrics-lyric-active-color:#6a7b55 !important}
             }
             & :is(.blyrics-bidi-run:not(.blyrics-highlight-run),.blyrics-line-main:not(:has(.blyrics-bidi-run)),.blyrics--translated,.blyrics--romanized) {
               /* Inverse rotation around the scrollport center. The lyric panel
