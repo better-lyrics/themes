@@ -209,19 +209,19 @@
     {
       "builds": [
         {
-          "integrity": "sha256-715e21e742a243222d6f337085aeba0e25f65608f2c1b928f43a2c1bd9f7ea7b",
+          "integrity": "sha256-56c63e57de42013d22d28a5e241ffb1636dd8fa13d2cd050d64ac2d9013222b4",
           "minVersion": "3.1.0.1",
           "path": "themes/frankentheme",
-          "version": "1.1.9"
+          "version": "1.1.10"
         }
       ],
-      "commit": "0ebc3e7e9b59d488be6d422d472e291b6cd1a98c",
+      "commit": "c9e507c576e5a9b5f15d85c99ed2b41a95f5f073",
       "discussion": 145,
       "id": "frankentheme",
-      "integrity": "sha256-715e21e742a243222d6f337085aeba0e25f65608f2c1b928f43a2c1bd9f7ea7b",
-      "locked": "2026-12-22T15:42:49Z",
+      "integrity": "sha256-56c63e57de42013d22d28a5e241ffb1636dd8fa13d2cd050d64ac2d9013222b4",
+      "locked": "2026-12-22T15:48:06Z",
       "repo": "hyvs125/frankentheme",
-      "version": "1.1.9"
+      "version": "1.1.10"
     },
     {
       "builds": [
@@ -571,6 +571,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-22T15:43:25Z",
+  "updated": "2026-12-22T15:48:40Z",
   "version": 1
 }
