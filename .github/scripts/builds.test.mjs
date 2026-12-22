@@ -19,15 +19,14 @@ test("extensionVersionCompare: differing part counts, missing parts treated as 0
   assert.equal(extensionVersionCompare("2.2.0.0", "2.3.2") < 0, true);
 });
 
-test("extensionVersionCompare: a canary sorts below the stable it leads up to", () => {
-  assert.equal(extensionVersionCompare("2.4.0.1", "2.4.0") < 0, true);
-  assert.equal(extensionVersionCompare("2.4.0.8", "2.4.0") < 0, true);
-  assert.equal(extensionVersionCompare("2.4.0", "2.4.0.10") > 0, true);
+test("extensionVersionCompare: a numbered canary raises a three-part minimum", () => {
+  assert.ok(extensionVersionCompare("3.3.0.2", "3.3.0") > 0);
+  assert.ok(extensionVersionCompare("3.3.0", "3.3.0.10") < 0);
 });
 
-test("extensionVersionCompare: a trailing .0 means stable, not canary zero", () => {
+test("extensionVersionCompare: a trailing .0 leaves the minimum unchanged", () => {
   assert.equal(extensionVersionCompare("2.4.0.0", "2.4.0"), 0);
-  assert.equal(extensionVersionCompare("2.4.0.0", "2.4.0.1") > 0, true);
+  assert.ok(extensionVersionCompare("2.4.0.0", "2.4.0.1") < 0);
 });
 
 test("extensionVersionCompare: canaries order among themselves by ordinal", () => {
@@ -44,7 +43,7 @@ test("extensionVersionCompare: the release triple outranks the canary ordinal", 
 
 test("extensionVersionCompare: a prerelease suffix is stripped before comparing", () => {
   assert.equal(extensionVersionCompare("2.0.5.6-canary", "2.0.5.6"), 0);
-  assert.equal(extensionVersionCompare("2.0.5.6-canary", "2.0.5") < 0, true);
+  assert.equal(extensionVersionCompare("2.0.5.6-canary", "2.0.5") > 0, true);
 });
 
 test("themeVersionCompare: every part is positional, no canary rule", () => {
@@ -201,7 +200,7 @@ test("computeBuilds: builds[] always sorted by version DESC", () => {
   const result = computeBuilds(existing, newBuild, "minimal");
 
   const versions = result.builds.map((b) => b.version);
-  const sorted = [...versions].sort((a, b) => extensionVersionCompare(b, a));
+  const sorted = [...versions].sort((a, b) => themeVersionCompare(b, a));
   assert.deepEqual(versions, sorted);
 });
 
@@ -216,9 +215,17 @@ test("publishing native layout and then a canary preserves both earlier builds",
   assert.equal(second.snapshot.path, "themes/example/v/1.0.0");
   assert.equal(third.snapshot.path, "themes/example/v/2.0.0");
   assert.deepEqual(third.deletions, []);
-  const resolve = ext => third.builds.find(b => extensionVersionCompare(ext, b.minVersion) >= 0);
-  assert.equal(resolve("3.0.2").version, legacy.version);
-  assert.equal(resolve("3.2.0.0").version, native.version);
-  assert.equal(resolve("3.2.0.1-canary").version, native.version);
-  assert.equal(resolve("3.2.0.2").version, canary.version);
+  assert.deepEqual(third.builds.map((build) => build.minVersion), ["3.2.0.2", "3.2.0", "3.0.2"]);
+});
+
+test("raising 3.3.0 to 3.3.0.2 keeps the build for 3.3.0.1 until the minimum drops again", () => {
+  const first = computeBuilds([], { version: "1", minVersion: "3.3.0", integrity: "a" }, "example");
+  const second = computeBuilds(first.builds, { version: "2", minVersion: "3.3.0.2", integrity: "b" }, "example");
+  assert.equal(second.snapshot.path, "themes/example/v/1");
+  assert.deepEqual(second.builds.map((build) => build.minVersion), ["3.3.0.2", "3.3.0"]);
+
+  const third = computeBuilds(second.builds, { version: "3", minVersion: "3.3.0", integrity: "c" }, "example");
+  assert.equal(third.snapshot, null);
+  assert.deepEqual(third.deletions, ["themes/example/v/1"]);
+  assert.deepEqual(third.builds.map((build) => build.version), ["3"]);
 });

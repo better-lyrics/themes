@@ -116,7 +116,9 @@ Once installed, just bump the `version` in your `metadata.json` and push - your 
 
 You set two version fields in `metadata.json`. `version` is your theme's release number. `minVersion` is the lowest Better Lyrics version your theme needs to work.
 
-If your `style.rics` or `style.css` uses an `@lyrics` block, the registry requires `minVersion` of `3.2.0` or later. Use `3.2.0` for the first native layout build (`3.2.0.0`). If you need a feature introduced in a later canary, use its full version, such as `3.2.0.2`.
+If your `style.rics` or `style.css` uses an `@lyrics` block, the registry requires `minVersion` of `3.2.0` or later.
+
+A three-part minimum like `3.3.0` allows every canary for that release. If your theme needs a feature introduced in `3.3.0.2`, use that full version. Users on `3.3.0.1` keep the previous compatible build. Stable `3.3.0` and later releases meet either minimum.
 
 Test native `@lyrics` properties and formulas in the Better Lyrics editor. The registry checks the minimum version and validates the surrounding RICS separately.
 
