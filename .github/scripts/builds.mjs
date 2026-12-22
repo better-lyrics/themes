@@ -7,39 +7,12 @@
 // for every build, no other build has BOTH a higher version AND a
 // lower-or-equal minVersion.
 
-// minVersion is an EXTENSION version: a non-zero 4th part is a canary ordinal, so
-// 2.4.0.8 sorts below 2.4.0. version is the THEME author's own string and is plain
-// positional. Never cross them: a theme version run through the extension comparator
-// drops the newer build off the staircase and deletes its snapshot dir.
+export const NATIVE_LAYOUT_VERSION = "3.2.0";
 
-function parseExtensionVersion(version) {
-  const parts = String(version)
-    .replace(/-.*$/, "")
-    .split(".")
-    .map((part) => {
-      const num = Number.parseInt(part, 10);
-      return Number.isNaN(num) ? 0 : num;
-    });
-  const canary = parts[3] ?? 0;
-  return {
-    release: [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0],
-    canary: canary === 0 ? null : canary,
-  };
-}
-
-export function extensionVersionCompare(a, b) {
-  const pa = parseExtensionVersion(a);
-  const pb = parseExtensionVersion(b);
-
-  for (let i = 0; i < 3; i++) {
-    if (pa.release[i] !== pb.release[i]) return pa.release[i] - pb.release[i];
-  }
-
-  if (pa.canary === pb.canary) return 0;
-  if (pa.canary === null) return 1;
-  if (pb.canary === null) return -1;
-  return pa.canary - pb.canary;
-}
+// A minimum of X.Y.Z accepts every canary for that release. Raising it to
+// X.Y.Z.N can require a snapshot for earlier canaries.
+// Both minimum requirements and theme versions therefore sort numerically.
+export const extensionVersionCompare = themeVersionCompare;
 
 export function themeVersionCompare(a, b) {
   const pa = String(a).replace(/-.*$/, "").split(".");

@@ -97,7 +97,7 @@ jobs:
                 fi
               fi
               if [ -z "$ERR" ]; then
-                OUT=$(NO_COLOR=1 npx create-bl-theme@latest validate theme-repo 2>&1) && RC=0 || RC=$?
+                OUT=$(node .github/scripts/validate-theme.mjs theme-repo 2>&1) && RC=0 || RC=$?
                 if [ "$RC" -ne 0 ]; then
                   printf '%s\n' "$OUT" > valout.txt
                   ERR="Your theme didn't pass validation:"

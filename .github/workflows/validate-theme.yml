@@ -176,7 +176,7 @@ jobs:
               continue
             fi
 
-            OUTPUT=$(NO_COLOR=1 npx create-bl-theme@latest validate theme-repo 2>&1 | sed 's/\x1b\[[0-9;]*m//g') || HAS_ERRORS=true
+            OUTPUT=$(node base/.github/scripts/validate-theme.mjs theme-repo 2>&1 | sed 's/\x1b\[[0-9;]*m//g') || HAS_ERRORS=true
             RESULTS="$RESULTS\n### $repo\n\`\`\`\n$OUTPUT\n\`\`\`\n"
 
             rm -rf theme-repo
@@ -319,4 +319,4 @@ jobs:
         run: |
           echo "Validating: ${{ inputs.theme }}"
 
-          npx create-bl-theme@latest validate theme-repo
+          node .github/scripts/validate-theme.mjs theme-repo

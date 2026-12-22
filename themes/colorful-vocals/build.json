@@ -4,5 +4,13 @@
   "version": "1.0.0",
   "commit": "aaa2f8e7711b1a9b4fd3ad32a3f33d796f98be5c",
   "integrity": "sha256-7bbf7d41c322695997e71b538a7b61a6c2645ed1a437e0b081f80c687aaab836",
-  "locked": "2025-12-05T23:02:05Z"
+  "locked": "2025-12-05T23:02:05Z",
+  "builds": [
+    {
+      "version": "1.0.0",
+      "minVersion": "2.0.5.6",
+      "path": "themes/colorful-vocals",
+      "integrity": "sha256-7bbf7d41c322695997e71b538a7b61a6c2645ed1a437e0b081f80c687aaab836"
+    }
+  ]
 }
