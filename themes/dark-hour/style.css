@@ -691,7 +691,154 @@ ytmusic-search-suggestions-section-renderer,
     animation: none;
   }
   #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer) > #header ytmusic-chip-cloud-renderer :is(#left-arrow,#right-arrow) { display: none !important; }
+  /* Home: keep the diagonal anchored while only the mood list scrolls. */
+  #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips ytmusic-chip-cloud-chip-renderer) {
+    --home-drift: min(9vw, 16vh);
+    grid-template-columns: clamp(218px, 19vw, 360px) minmax(0,1fr);
+
+    & > #header {
+      isolation: isolate;
+      overflow: visible;
+      margin-top: -24px;
+      padding: 2vh 0 0 min(2.8vw, 4.5dvh);
+      box-sizing: border-box;
+      counter-reset: home-filter;
+    }
+    /* Count visible tabs through the selected one. With no selection the
+       counter stays at zero. Paint after the list so the count is final. */
+    & > #header #chips > ytmusic-chip-cloud-chip-renderer:not([hidden]):has(a[role="tab"]):is(
+      :has(a[aria-selected="true"]),
+      :has(~ ytmusic-chip-cloud-chip-renderer:not([hidden]) a[aria-selected="true"])
+    ) {
+      counter-increment: home-filter;
+    }
+    & > #header::after {
+      content: counter(home-filter, decimal-leading-zero);
+      position: absolute;
+      /* Keep the live counter solid. Paint HOME separately as italic
+         outlines so rotated background-clip:text cannot hide the word. */
+      z-index: -1;
+      top: -2vh;
+      left: -.18em;
+      width: calc(2ch + 2.08em);
+      transform-origin: top left;
+      transform: rotate(90deg) translateY(-100%) scaleX(1.35);
+      font: italic 1000 min(14vw, calc(var(--portrait-height) * .19))/1 var(--dh-menu-type);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.055em;
+      white-space: nowrap;
+      color: #797979;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 296 100'%3E%3Cg transform='translate(15 0) skewX(-9)'%3E%3Cpath fill='black' fill-rule='evenodd' d='M0 0H23V39H42V0H65V100H42V60H23V100H0Z M103 0Q136 0 136 32V68Q136 100 103 100Q70 100 70 68V32Q70 0 103 0M103 19Q93 19 93 32V68Q93 81 103 81Q113 81 113 68V32Q113 19 103 19 M141 0H168L182 54L197 0H223V100H202V45L190 88H174L162 45V100H141Z M230 0H281V20H252V39H277V59H252V80H281V100H230Z'/%3E%3C/g%3E%3C/svg%3E") right 60% / 2.08em auto no-repeat;
+      pointer-events: none;
+    }
+    /* Split at the collar. The shirt and bow share one continuous curve;
+       the face and earphone keep their aspect ratio at every desktop height. */
+    --portrait-height: calc(100dvh - var(--ytmusic-nav-bar-height, 64px) - var(--ytmusic-player-bar-height, 72px));
+    --portrait-width: min(33vw, var(--portrait-height) * .72);
+    --head-height: calc(var(--portrait-width) * 700 / 1100);
+    /* Move both halves together. The tie and cable animate inside their
+       SVGs around the knot and earpiece, with independent timing. */
+    @media (prefers-reduced-motion: no-preference) {
+      & > #header::before {
+        transform-origin: top left;
+        animation: dh-home-float 5s ease-in-out infinite alternate;
+      }
+    }
+    & > #header::before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      pointer-events: none;
+      top: -2vh;
+      left: -4vw;
+      width: calc(100% + 4vw + var(--portrait-width) * .57);
+      height: var(--portrait-height);
+      background:
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22100%20700%201100%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22ink%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230268cb%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23062fba%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23041f98%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22light%22%3E%3Cstop%20stop-color%3D%22%237ffaff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22fringe%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%22510%22%20y1%3D%221110%22%20x2%3D%22841%22%20y2%3D%221310%22%3E%3Cstop%20stop-color%3D%22%23064dc7%22/%3E%3Cstop%20offset%3D%22.53%22%20stop-color%3D%22%2304299f%22%20stop-opacity%3D%22.54%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2304299f%22%20stop-opacity%3D%220%22/%3E%3C/linearGradient%3E%3Cmask%20id%3D%22cut%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%22100%22%20y%3D%22700%22%20width%3D%221100%22%20height%3D%22700%22%3E%3Crect%20x%3D%22100%22%20y%3D%22700%22%20width%3D%221100%22%20height%3D%22700%22%20fill%3D%22white%22/%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M606%201400Q618%201259%20505%201057L616%201138L575%201092L660%201147L669%201071L731%201150L711%201106L884%201268L820%201233L927%201400Z%22/%3E%3C/mask%3E%3C/defs%3E%3Cg%20mask%3D%22url%28%23cut%29%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M100%200H1120L1036%20318L1008%20350C948%20480%20855%20697%20900%20962L779%201168L650%201400H100Z%22/%3E%3Cpath%20fill%3D%22%23c4fafb%22%20stroke%3D%22%23689bcb%22%20stroke-width%3D%223%22%20d%3D%22M661%20768L655%20716L713%20566L831%20358L816%20536L859%20478L694%20745Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M664%20720L707%20617L798%20456L745%20609L812%20548L680%20711L703%20671Z%22/%3E%0A%3Cpath%20fill%3D%22%230d2247%22%20d%3D%22M678%20704L708%20655L766%20589L818%20534L752%20622Z%22/%3E%0A%3Cpath%20fill%3D%22%231547ae%22%20d%3D%22M780%20709L792%20677Q797%20857%20901%20947L901%20966Q805%20887%20780%20709Z%22/%3E%3Cpath%20fill%3D%22%2372f5ff%22%20d%3D%22M636%20940L756%20990L901%20964L826%201021L866%201062L797%201026L840%201090L777%201066L797%201191Z%22/%3E%3Cpath%20fill%3D%22white%22%20stroke%3D%22%232153b8%22%20stroke-width%3D%228%22%20d%3D%22M451%20866Q486%20700%20553%20718L657%20764L697%20741L818%20856%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M430%20900L557%20842L697%20745L882%20968L743%20994L681%20969L773%201117L700%201073L739%201203L652%201160L691%201400H356L255%201013L393%20888Z%22/%3E%3Cpath%20fill%3D%22url%28%23light%29%22%20d%3D%22M357%201217Q303%201055%20353%20944L373%20873Q384%20841%20428%20840L558%20839L651%20771L561%20848L418%20852Q380%20864%20386%20894L406%20946L389%20963L386%201018L421%201068L374%201118Z%22/%3E%3Cpath%20fill%3D%22%23095bc0%22%20d%3D%22M558%20839L656%20765L560%20845L397%20848Z%22/%3E%3Cpath%20fill%3D%22%2362efff%22%20d%3D%22M381%20940Q395%20918%20409%20937Q417%20959%20393%20956ZM386%201078L405%201081Q392%201095%20380%201090Z%22/%3E%3Cpath%20fill%3D%22%23061530%22%20d%3D%22M375%20965L382%20977Q417%20988%20468%20997Q442%20995%20395%201008L380%20994Z%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M386%20982L454%20997L399%201004L387%20995Z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%235aa9c2%22%20stroke-width%3D%223%22%20d%3D%22M374%201028Q379%201049%20386%201053L352%201106%22/%3E%20%3Cg%20id%3D%22eyes%22%20transform%3D%22translate%281012%201398%29%20scale%28-2.31%29%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22aqua%22%3E%3Cstop%20stop-color%3D%22%2340efeb%22%20stop-opacity%3D%22.65%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a5fff0%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%0A%3CclipPath%20id%3D%22lid%22%3E%3Cpath%20d%3D%22M174%2045Q196%2039%20213%2048Q212%2062%20201%2070Q190%2072%20174%2060Z%22/%3E%3C/clipPath%3E%0A%3C/defs%3E%0A%3Cellipse%20fill%3D%22url%28%23aqua%29%22%20cx%3D%22205%22%20cy%3D%2240%22%20rx%3D%2230%22%20ry%3D%2218%22/%3E%0A%3Cellipse%20fill%3D%22url%28%23aqua%29%22%20cx%3D%22280%22%20cy%3D%2283%22%20rx%3D%2213%22%20ry%3D%2222%22/%3E%0A%3Cpath%20fill%3D%22%23b2f9ed%22%20d%3D%22M174%2032Q201%2028%20216%2040L226%2049Q219%2033%20203%2032ZM269%2073L284%2084L284%2096L273%2087Z%22/%3E%0A%3Cpath%20fill%3D%22%23160f19%22%20d%3D%22M166%208Q205%208%20249%2032Q228%2013%20166%206ZM276%2052L286%2066L283%2056Z%22/%3E%0A%3Cpath%20fill%3D%22%23092024%22%20d%3D%22M188%2029Q218%2030%20223%2045Q217%2034%20188%2029M273%2070Q283%2075%20285%2084L281%2076Z%22/%3E%0A%3Cg%20clip-path%3D%22url%28%23lid%29%22%3E%0A%3Cellipse%20cx%3D%22200%22%20cy%3D%2251%22%20rx%3D%2210%22%20ry%3D%2217%22%20transform%3D%22rotate%28-28%20200%2051%29%22%20fill%3D%22%2300dce9%22%20stroke%3D%22%23037681%22%20stroke-width%3D%22.7%22/%3E%0A%3Cellipse%20cx%3D%22200%22%20cy%3D%2252%22%20rx%3D%221.9%22%20ry%3D%224.5%22%20transform%3D%22rotate%28-15%20200%2052%29%22%20fill%3D%22%2307212b%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M187%2050L194%2051L189%2054Z%22/%3E%0A%3C/g%3E%0A%3Cpath%20fill%3D%22%23060c14%22%20d%3D%22M174%2035Q197%2030%20215%2041L222%2041L216%2044L224%2047L215%2046L222%2054L212%2048L218%2064L209%2050L206%2047Q193%2041%20174%2045Z%22/%3E%0A%3Cpath%20fill%3D%22%23172129%22%20d%3D%22M184%2060L195%2065L191%2065L196%2069L188%2065ZM197%2068L204%2071L201%2068ZM212%2069L217%2068L215%2070Z%22/%3E%0A%3Cpath%20fill%3D%22%2300dce9%22%20stroke%3D%22%23116477%22%20stroke-width%3D%22.7%22%20d%3D%22M276%2089Q291%2095%20280%20114Q268%20109%20276%2089Z%22/%3E%0A%3Cellipse%20cx%3D%22280%22%20cy%3D%22101%22%20rx%3D%221.3%22%20ry%3D%224%22%20fill%3D%22%23062030%22/%3E%0A%3Cpath%20fill%3D%22%23080e16%22%20d%3D%22M268%2082Q279%2075%20288%2094L294%2093L289%2097L293%20103L288%20101L286%20116L283%20106L281%2095L276%2091L269%2093L272%2088L267%2089L271%2085ZM269%2099L271%20106L278%20113L273%20111Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22url%28%23ink%29%22%20d%3D%22M343%201011L246%20955L242%20875Q163%20980%20182%201110L158%201040Q143%201240%20231%201400H495L406%201356L394%201212L379%201283L351%201206L328%201219Z%22/%3E%3Cpath%20fill%3D%22%2300c8f1%22%20d%3D%22M334%201006L241%20953L244%20879L190%20982L175%20947L198%201094L184%201068L216%201188L234%201109L266%201212L282%201053L333%201195L348%201120Q318%201084%20334%201006%22/%3E%3Cpath%20fill%3D%22%239bf6f8%22%20d%3D%22M479%201301Q501%201348%20586%201332L617%201347L517%201340ZM403%201013L453%201005L417%201021L388%201005ZM355%201111L397%201101L367%201118Z%22/%3E%0A%3Cpath%20fill%3D%22%2337cbe2%22%20opacity%3D%22.5%22%20d%3D%22M648%20944Q736%201009%20773%201123L836%201095L770%201005Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20stroke%3D%22%234479ad%22%20stroke-width%3D%225%22%20d%3D%22M725%201078Q780%201020%20855%201118L908%201210Q930%201258%20876%201273L746%201164Z%22/%3E%0A%3Cg%20transform%3D%22translate%28820%201180%29%20rotate%28-38%29%22%20stroke%3D%22%23253e64%22%3E%0A%3Cellipse%20fill%3D%22%2378e7f6%22%20rx%3D%2291%22%20ry%3D%22107%22%20stroke-width%3D%224%22/%3E%0A%3Cellipse%20fill%3D%22white%22%20cy%3D%22-7%22%20rx%3D%2286%22%20ry%3D%2299%22%20stroke-width%3D%224%22/%3E%0A%3Ccircle%20fill%3D%22%23d8ecf4%22%20r%3D%2275%22%20stroke-width%3D%223%22/%3E%0A%3Ccircle%20fill%3D%22white%22%20r%3D%2264%22%20stroke-width%3D%223%22/%3E%0A%3Cpath%20stroke-width%3D%225%22%20stroke-dasharray%3D%229%204%2021%205%22%20d%3D%22M-38%200H38M-10%2010H18%22/%3E%0A%3Cg%20fill%3D%22white%22%20stroke-width%3D%224%22%3E%3Ccircle%20cy%3D%2265%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2265%22%20r%3D%229%22/%3E%3Ccircle%20cy%3D%2265%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2265%22%20r%3D%223%22/%3E%3C/g%3E%3C/g%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23093ca9%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20class%3D%22cord%22%20d%3D%22M771%201119C644%201025%20676%20918%20799%20795Q866%20732%20841%20787Q819%20826%20790%20786L787%20713%22/%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ed319b%22%20stroke-width%3D%2211%22%20class%3D%22glint%22%20d%3D%22M694%20978Q692%201001%20700%201027%22/%3E%0A%3Cpath%20fill%3D%22%23062576%22%20d%3D%22M742%201098L754%201086L784%201117L772%201130Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22url%28%23fringe%29%22%20d%3D%22M606%201400Q618%201259%20505%201057L616%201138L575%201092L660%201147L669%201071L731%201150L711%201106L884%201268L820%201233L927%201400Z%22/%3E%3Cpath%20fill%3D%22%23042baa%22%20d%3D%22M168%201180L282%201400H217Z%22/%3E%3Cstyle%3E%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B.cord%7Banimation%3Acord%203.1s%20ease-in-out%20infinite%20alternate%7D%40keyframes%20cord%7Bfrom%7Bd%3Apath%28%22M771%201119C644%201025%20676%20918%20799%20795Q866%20732%20841%20787Q819%20826%20790%20786L787%20713%22%29%7Dto%7Bd%3Apath%28%22M771%201119C613%201025%20652%20918%20799%20795Q866%20732%20841%20787Q819%20826%20790%20786L787%20713%22%29%7D%7D.glint%7Banimation%3Aglint%203.1s%20ease-in-out%20infinite%20alternate%7D%40keyframes%20glint%7Bfrom%7Bd%3Apath%28%22M694%20978Q692%201001%20700%201027%22%29%7Dto%7Bd%3Apath%28%22M673%20978Q671%201001%20680%201027%22%29%7D%7D%7D%3C/style%3E%3C/svg%3E") right bottom / var(--portrait-width) var(--head-height) no-repeat,
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22100%200%201100%20702%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%281%200%20.18%201%20-126%200%29%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M100%200H1120L1036%20318L1008%20350C948%20480%20855%20697%20900%20962L779%201168L650%201400H100Z%22/%3E%3Cpath%20fill%3D%22%23a2f9ff%22%20d%3D%22M700%20555C709%20340%20854%20127%201008%200H1104C1010%20114%201040%20274%20986%20411L895%20562L862%20472L760%20626Z%22/%3E%0A%3Cpath%20fill%3D%22%2330e4ff%22%20d%3D%22M940%200L1003%200C849%20178%20723%20342%20706%20542L690%20609C687%20417%20818%20159%20940%200Z%22/%3E%0A%3Cpath%20fill%3D%22%230676d2%22%20d%3D%22M687%20656Q677%20370%20949%2065C842%20227%20723%20384%20709%20596Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M996%200H1094C968%20119%201024%20300%20944%20441L896%20389L804%20517L837%20310L760%20461Q813%20233%20996%200Z%22/%3E%0A%3Cpath%20fill%3D%22%231aa6ed%22%20d%3D%22M1042%20340Q1008%20175%201067%200H1026Q996%20165%201012%20358L1036%20318Z%22/%3E%0A%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M1037%20307L1056%2059L1120%200H1182Z%22/%3E%0A%3Cpath%20fill%3D%22%23cbfbff%22%20d%3D%22M1027%20208L1058%200H1116ZM938%20383L962%20459L879%20531L913%20466L857%20432L884%20361Z%22/%3E%0A%3Cpath%20fill%3D%22%2380e4eb%22%20d%3D%22M845%20478Q917%20260%201016%20202L949%20275Z%22/%3E%0A%3Cpath%20fill%3D%22%23194fbe%22%20d%3D%22M784%20737C789%20540%20883%20479%20884%20325Q901%2091%201000%200H1016C886%20181%20924%20311%20856%20479Q801%20622%20793%20737Z%22/%3E%0A%3Cpath%20fill%3D%22%23c4fafb%22%20stroke%3D%22%23689bcb%22%20stroke-width%3D%223%22%20d%3D%22M661%20768L655%20716L713%20566L831%20358L816%20536L859%20478L694%20745Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M664%20720L707%20617L798%20456L745%20609L812%20548L680%20711L703%20671Z%22/%3E%0A%3Cpath%20fill%3D%22%230d2247%22%20d%3D%22M678%20704L708%20655L766%20589L818%20534L752%20622Z%22/%3E%0A%3Cg%20class%3D%22bow%22%3E%3Cpath%20fill%3D%22%23050612%22%20stroke%3D%22%23050612%22%20stroke-width%3D%227%22%20fill-rule%3D%22evenodd%22%20d%3D%22M731%20610C652%20486%20398%20207%20572%20290C623%20314%20633%20464%20731%20532Z%20M661%20492C574%20445%20501%20251%20571%20303Q593%20323%20661%20492Z%22/%3E%0A%3Cpath%20fill%3D%22%23050612%22%20d%3D%22M726%20609C749%20434%20639%20367%20660%20340Q713%20296%20751%20414L725%20396Q700%20368%20685%20379Q746%20451%20756%20559L772%20604L729%20672L698%20565Z%22/%3E%0A%3Cpath%20fill%3D%22%23060713%22%20d%3D%22M737%20528C766%20364%20652%20262%20691%20106L706%2094C659%20303%20810%20319%20752%20577L765%20588C822%20426%20790%20319%20830%20235Q844%20186%20836%2091L857%20145C852%20238%20835%20284%20836%20362Q829%20492%20766%20606Z%22/%3E%0A%3Cpath%20fill%3D%22%23880924%22%20d%3D%22M722%20661L724%20572L748%20617L737%20662ZM770%20565L820%20429L778%20576Z%22/%3E%0A%3Cpath%20fill%3D%22%23fa1451%22%20d%3D%22M718%20393L751%20399L748%20406L724%20401Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M745%20602L762%20476L761%20533Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22%231547ae%22%20d%3D%22M780%20709L792%20677Q797%20857%20901%20947L901%20966Q805%20887%20780%20709Z%22/%3E%3C/g%3E%3Cstyle%3E%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B.bow%7Btransform-origin%3A729px%20664px%3Banimation%3Asway%204.3s%20ease-in-out%20infinite%20alternate%7D%40keyframes%20sway%7Bfrom%7Btransform%3Arotate%28-2deg%29%7Dto%7Btransform%3Arotate%283deg%29%7D%7D%7D%3C/style%3E%3C/svg%3E") right top / var(--portrait-width) calc(100% - var(--head-height) + 1px) no-repeat,
+        linear-gradient(white, white) left / calc(100% - var(--portrait-width) + 2px) 100% no-repeat;
+    }
+    /* SVG image documents can ignore the page motion preference. */
+    @media (prefers-reduced-motion: reduce) {
+      & > #header::before {
+        background:
+          url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22100%20700%201100%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22ink%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230268cb%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23062fba%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23041f98%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22light%22%3E%3Cstop%20stop-color%3D%22%237ffaff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22fringe%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%22510%22%20y1%3D%221110%22%20x2%3D%22841%22%20y2%3D%221310%22%3E%3Cstop%20stop-color%3D%22%23064dc7%22/%3E%3Cstop%20offset%3D%22.53%22%20stop-color%3D%22%2304299f%22%20stop-opacity%3D%22.54%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2304299f%22%20stop-opacity%3D%220%22/%3E%3C/linearGradient%3E%3Cmask%20id%3D%22cut%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%22100%22%20y%3D%22700%22%20width%3D%221100%22%20height%3D%22700%22%3E%3Crect%20x%3D%22100%22%20y%3D%22700%22%20width%3D%221100%22%20height%3D%22700%22%20fill%3D%22white%22/%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M606%201400Q618%201259%20505%201057L616%201138L575%201092L660%201147L669%201071L731%201150L711%201106L884%201268L820%201233L927%201400Z%22/%3E%3C/mask%3E%3C/defs%3E%3Cg%20mask%3D%22url%28%23cut%29%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M100%200H1120L1036%20318L1008%20350C948%20480%20855%20697%20900%20962L779%201168L650%201400H100Z%22/%3E%3Cpath%20fill%3D%22%23c4fafb%22%20stroke%3D%22%23689bcb%22%20stroke-width%3D%223%22%20d%3D%22M661%20768L655%20716L713%20566L831%20358L816%20536L859%20478L694%20745Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M664%20720L707%20617L798%20456L745%20609L812%20548L680%20711L703%20671Z%22/%3E%0A%3Cpath%20fill%3D%22%230d2247%22%20d%3D%22M678%20704L708%20655L766%20589L818%20534L752%20622Z%22/%3E%0A%3Cpath%20fill%3D%22%231547ae%22%20d%3D%22M780%20709L792%20677Q797%20857%20901%20947L901%20966Q805%20887%20780%20709Z%22/%3E%3Cpath%20fill%3D%22%2372f5ff%22%20d%3D%22M636%20940L756%20990L901%20964L826%201021L866%201062L797%201026L840%201090L777%201066L797%201191Z%22/%3E%3Cpath%20fill%3D%22white%22%20stroke%3D%22%232153b8%22%20stroke-width%3D%228%22%20d%3D%22M451%20866Q486%20700%20553%20718L657%20764L697%20741L818%20856%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M430%20900L557%20842L697%20745L882%20968L743%20994L681%20969L773%201117L700%201073L739%201203L652%201160L691%201400H356L255%201013L393%20888Z%22/%3E%3Cpath%20fill%3D%22url%28%23light%29%22%20d%3D%22M357%201217Q303%201055%20353%20944L373%20873Q384%20841%20428%20840L558%20839L651%20771L561%20848L418%20852Q380%20864%20386%20894L406%20946L389%20963L386%201018L421%201068L374%201118Z%22/%3E%3Cpath%20fill%3D%22%23095bc0%22%20d%3D%22M558%20839L656%20765L560%20845L397%20848Z%22/%3E%3Cpath%20fill%3D%22%2362efff%22%20d%3D%22M381%20940Q395%20918%20409%20937Q417%20959%20393%20956ZM386%201078L405%201081Q392%201095%20380%201090Z%22/%3E%3Cpath%20fill%3D%22%23061530%22%20d%3D%22M375%20965L382%20977Q417%20988%20468%20997Q442%20995%20395%201008L380%20994Z%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M386%20982L454%20997L399%201004L387%20995Z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%235aa9c2%22%20stroke-width%3D%223%22%20d%3D%22M374%201028Q379%201049%20386%201053L352%201106%22/%3E%20%3Cg%20id%3D%22eyes%22%20transform%3D%22translate%281012%201398%29%20scale%28-2.31%29%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22aqua%22%3E%3Cstop%20stop-color%3D%22%2340efeb%22%20stop-opacity%3D%22.65%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a5fff0%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%0A%3CclipPath%20id%3D%22lid%22%3E%3Cpath%20d%3D%22M174%2045Q196%2039%20213%2048Q212%2062%20201%2070Q190%2072%20174%2060Z%22/%3E%3C/clipPath%3E%0A%3C/defs%3E%0A%3Cellipse%20fill%3D%22url%28%23aqua%29%22%20cx%3D%22205%22%20cy%3D%2240%22%20rx%3D%2230%22%20ry%3D%2218%22/%3E%0A%3Cellipse%20fill%3D%22url%28%23aqua%29%22%20cx%3D%22280%22%20cy%3D%2283%22%20rx%3D%2213%22%20ry%3D%2222%22/%3E%0A%3Cpath%20fill%3D%22%23b2f9ed%22%20d%3D%22M174%2032Q201%2028%20216%2040L226%2049Q219%2033%20203%2032ZM269%2073L284%2084L284%2096L273%2087Z%22/%3E%0A%3Cpath%20fill%3D%22%23160f19%22%20d%3D%22M166%208Q205%208%20249%2032Q228%2013%20166%206ZM276%2052L286%2066L283%2056Z%22/%3E%0A%3Cpath%20fill%3D%22%23092024%22%20d%3D%22M188%2029Q218%2030%20223%2045Q217%2034%20188%2029M273%2070Q283%2075%20285%2084L281%2076Z%22/%3E%0A%3Cg%20clip-path%3D%22url%28%23lid%29%22%3E%0A%3Cellipse%20cx%3D%22200%22%20cy%3D%2251%22%20rx%3D%2210%22%20ry%3D%2217%22%20transform%3D%22rotate%28-28%20200%2051%29%22%20fill%3D%22%2300dce9%22%20stroke%3D%22%23037681%22%20stroke-width%3D%22.7%22/%3E%0A%3Cellipse%20cx%3D%22200%22%20cy%3D%2252%22%20rx%3D%221.9%22%20ry%3D%224.5%22%20transform%3D%22rotate%28-15%20200%2052%29%22%20fill%3D%22%2307212b%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M187%2050L194%2051L189%2054Z%22/%3E%0A%3C/g%3E%0A%3Cpath%20fill%3D%22%23060c14%22%20d%3D%22M174%2035Q197%2030%20215%2041L222%2041L216%2044L224%2047L215%2046L222%2054L212%2048L218%2064L209%2050L206%2047Q193%2041%20174%2045Z%22/%3E%0A%3Cpath%20fill%3D%22%23172129%22%20d%3D%22M184%2060L195%2065L191%2065L196%2069L188%2065ZM197%2068L204%2071L201%2068ZM212%2069L217%2068L215%2070Z%22/%3E%0A%3Cpath%20fill%3D%22%2300dce9%22%20stroke%3D%22%23116477%22%20stroke-width%3D%22.7%22%20d%3D%22M276%2089Q291%2095%20280%20114Q268%20109%20276%2089Z%22/%3E%0A%3Cellipse%20cx%3D%22280%22%20cy%3D%22101%22%20rx%3D%221.3%22%20ry%3D%224%22%20fill%3D%22%23062030%22/%3E%0A%3Cpath%20fill%3D%22%23080e16%22%20d%3D%22M268%2082Q279%2075%20288%2094L294%2093L289%2097L293%20103L288%20101L286%20116L283%20106L281%2095L276%2091L269%2093L272%2088L267%2089L271%2085ZM269%2099L271%20106L278%20113L273%20111Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22url%28%23ink%29%22%20d%3D%22M343%201011L246%20955L242%20875Q163%20980%20182%201110L158%201040Q143%201240%20231%201400H495L406%201356L394%201212L379%201283L351%201206L328%201219Z%22/%3E%3Cpath%20fill%3D%22%2300c8f1%22%20d%3D%22M334%201006L241%20953L244%20879L190%20982L175%20947L198%201094L184%201068L216%201188L234%201109L266%201212L282%201053L333%201195L348%201120Q318%201084%20334%201006%22/%3E%3Cpath%20fill%3D%22%239bf6f8%22%20d%3D%22M479%201301Q501%201348%20586%201332L617%201347L517%201340ZM403%201013L453%201005L417%201021L388%201005ZM355%201111L397%201101L367%201118Z%22/%3E%0A%3Cpath%20fill%3D%22%2337cbe2%22%20opacity%3D%22.5%22%20d%3D%22M648%20944Q736%201009%20773%201123L836%201095L770%201005Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20stroke%3D%22%234479ad%22%20stroke-width%3D%225%22%20d%3D%22M725%201078Q780%201020%20855%201118L908%201210Q930%201258%20876%201273L746%201164Z%22/%3E%0A%3Cg%20transform%3D%22translate%28820%201180%29%20rotate%28-38%29%22%20stroke%3D%22%23253e64%22%3E%0A%3Cellipse%20fill%3D%22%2378e7f6%22%20rx%3D%2291%22%20ry%3D%22107%22%20stroke-width%3D%224%22/%3E%0A%3Cellipse%20fill%3D%22white%22%20cy%3D%22-7%22%20rx%3D%2286%22%20ry%3D%2299%22%20stroke-width%3D%224%22/%3E%0A%3Ccircle%20fill%3D%22%23d8ecf4%22%20r%3D%2275%22%20stroke-width%3D%223%22/%3E%0A%3Ccircle%20fill%3D%22white%22%20r%3D%2264%22%20stroke-width%3D%223%22/%3E%0A%3Cpath%20stroke-width%3D%225%22%20stroke-dasharray%3D%229%204%2021%205%22%20d%3D%22M-38%200H38M-10%2010H18%22/%3E%0A%3Cg%20fill%3D%22white%22%20stroke-width%3D%224%22%3E%3Ccircle%20cy%3D%2265%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2265%22%20r%3D%229%22/%3E%3Ccircle%20cy%3D%2265%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2265%22%20r%3D%223%22/%3E%3C/g%3E%3C/g%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23093ca9%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20class%3D%22cord%22%20d%3D%22M771%201119C644%201025%20676%20918%20799%20795Q866%20732%20841%20787Q819%20826%20790%20786L787%20713%22/%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ed319b%22%20stroke-width%3D%2211%22%20class%3D%22glint%22%20d%3D%22M694%20978Q692%201001%20700%201027%22/%3E%0A%3Cpath%20fill%3D%22%23062576%22%20d%3D%22M742%201098L754%201086L784%201117L772%201130Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22url%28%23fringe%29%22%20d%3D%22M606%201400Q618%201259%20505%201057L616%201138L575%201092L660%201147L669%201071L731%201150L711%201106L884%201268L820%201233L927%201400Z%22/%3E%3Cpath%20fill%3D%22%23042baa%22%20d%3D%22M168%201180L282%201400H217Z%22/%3E%3C/svg%3E") right bottom / var(--portrait-width) var(--head-height) no-repeat,
+          url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22100%200%201100%20702%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%281%200%20.18%201%20-126%200%29%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M100%200H1120L1036%20318L1008%20350C948%20480%20855%20697%20900%20962L779%201168L650%201400H100Z%22/%3E%3Cpath%20fill%3D%22%23a2f9ff%22%20d%3D%22M700%20555C709%20340%20854%20127%201008%200H1104C1010%20114%201040%20274%20986%20411L895%20562L862%20472L760%20626Z%22/%3E%0A%3Cpath%20fill%3D%22%2330e4ff%22%20d%3D%22M940%200L1003%200C849%20178%20723%20342%20706%20542L690%20609C687%20417%20818%20159%20940%200Z%22/%3E%0A%3Cpath%20fill%3D%22%230676d2%22%20d%3D%22M687%20656Q677%20370%20949%2065C842%20227%20723%20384%20709%20596Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M996%200H1094C968%20119%201024%20300%20944%20441L896%20389L804%20517L837%20310L760%20461Q813%20233%20996%200Z%22/%3E%0A%3Cpath%20fill%3D%22%231aa6ed%22%20d%3D%22M1042%20340Q1008%20175%201067%200H1026Q996%20165%201012%20358L1036%20318Z%22/%3E%0A%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M1037%20307L1056%2059L1120%200H1182Z%22/%3E%0A%3Cpath%20fill%3D%22%23cbfbff%22%20d%3D%22M1027%20208L1058%200H1116ZM938%20383L962%20459L879%20531L913%20466L857%20432L884%20361Z%22/%3E%0A%3Cpath%20fill%3D%22%2380e4eb%22%20d%3D%22M845%20478Q917%20260%201016%20202L949%20275Z%22/%3E%0A%3Cpath%20fill%3D%22%23194fbe%22%20d%3D%22M784%20737C789%20540%20883%20479%20884%20325Q901%2091%201000%200H1016C886%20181%20924%20311%20856%20479Q801%20622%20793%20737Z%22/%3E%0A%3Cpath%20fill%3D%22%23c4fafb%22%20stroke%3D%22%23689bcb%22%20stroke-width%3D%223%22%20d%3D%22M661%20768L655%20716L713%20566L831%20358L816%20536L859%20478L694%20745Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M664%20720L707%20617L798%20456L745%20609L812%20548L680%20711L703%20671Z%22/%3E%0A%3Cpath%20fill%3D%22%230d2247%22%20d%3D%22M678%20704L708%20655L766%20589L818%20534L752%20622Z%22/%3E%0A%3Cg%20class%3D%22bow%22%3E%3Cpath%20fill%3D%22%23050612%22%20stroke%3D%22%23050612%22%20stroke-width%3D%227%22%20fill-rule%3D%22evenodd%22%20d%3D%22M731%20610C652%20486%20398%20207%20572%20290C623%20314%20633%20464%20731%20532Z%20M661%20492C574%20445%20501%20251%20571%20303Q593%20323%20661%20492Z%22/%3E%0A%3Cpath%20fill%3D%22%23050612%22%20d%3D%22M726%20609C749%20434%20639%20367%20660%20340Q713%20296%20751%20414L725%20396Q700%20368%20685%20379Q746%20451%20756%20559L772%20604L729%20672L698%20565Z%22/%3E%0A%3Cpath%20fill%3D%22%23060713%22%20d%3D%22M737%20528C766%20364%20652%20262%20691%20106L706%2094C659%20303%20810%20319%20752%20577L765%20588C822%20426%20790%20319%20830%20235Q844%20186%20836%2091L857%20145C852%20238%20835%20284%20836%20362Q829%20492%20766%20606Z%22/%3E%0A%3Cpath%20fill%3D%22%23880924%22%20d%3D%22M722%20661L724%20572L748%20617L737%20662ZM770%20565L820%20429L778%20576Z%22/%3E%0A%3Cpath%20fill%3D%22%23fa1451%22%20d%3D%22M718%20393L751%20399L748%20406L724%20401Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M745%20602L762%20476L761%20533Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22%231547ae%22%20d%3D%22M780%20709L792%20677Q797%20857%20901%20947L901%20966Q805%20887%20780%20709Z%22/%3E%3C/g%3E%3C/svg%3E") right top / var(--portrait-width) calc(100% - var(--head-height) + 1px) no-repeat,
+          linear-gradient(white, white) left / calc(100% - var(--portrait-width) + 2px) 100% no-repeat;
+      }
+    }
+    & > #header ytmusic-chip-cloud-renderer {
+      max-height: calc(var(--portrait-height) - 5vh - 2vh - var(--head-height) * .79);
+      overflow: auto !important;
+      scrollbar-color: #1644cb transparent;
+      scrollbar-width: thin;
+    }
+    & > #header #chips ytmusic-chip-cloud-chip-renderer {
+      rotate: -5deg;
+      translate: 0;
+      width: 88%;
+      margin-left: min(10%, calc(var(--mood-step, 5) * 2%)) !important;
+    }
+    & #chips ytmusic-chip-cloud-chip-renderer:nth-child(1) { --mood-step: 0; }
+    & #chips ytmusic-chip-cloud-chip-renderer:nth-child(2) { --mood-step: 1; }
+    & #chips ytmusic-chip-cloud-chip-renderer:nth-child(3) { --mood-step: 2; }
+    & #chips ytmusic-chip-cloud-chip-renderer:nth-child(4) { --mood-step: 3; }
+    & #chips ytmusic-chip-cloud-chip-renderer:nth-child(5) { --mood-step: 4; }
+    & > #header #chips a[role="tab"] {
+      color: #042490 !important;
+      text-shadow: 1px 2px #81faff;
+      -webkit-text-stroke: .11em white;
+      paint-order: stroke fill;
+    }
+    & > #header #chips a[role="tab"]:is([aria-selected="true"],:hover,:focus-visible) {
+      color: white !important;
+      text-shadow: none;
+      -webkit-text-stroke: 0;
+    }
+    & > #header #chips a[role="tab"]::before {
+      animation: none !important;
+      clip-path: polygon(0 8%,100% 0,92% 100%,0 96%);
+      background: linear-gradient(107deg,#0034db 89%,#ff1845 89%);
+    }
+    & > #header #chips:has(a:hover) a[aria-selected="true"]:not(:hover) {
+      color: #042490 !important;
+      text-shadow: 1px 2px #81faff;
+      -webkit-text-stroke: .11em white;
+      paint-order: stroke fill;
+    }
+
+    /* Reserve the travel distance so carousel arrows stay on screen. */
+    & > #contents {
+      box-sizing: border-box;
+      padding-inline: calc(var(--home-drift) + 10vw) 1.5vw;
+      padding-block: 2.5vw;
+    }
+    /* Rotate around each shelf's center, keeping titles and hit targets together. */
+    & > #contents > :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer, ytmusic-grid-renderer) {
+      rotate: -6deg;
+      transform-origin: center;
+      margin-block-end: max(48px, 4vw);
+    }
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        & > #contents > :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer, ytmusic-grid-renderer) {
+          animation: dh-home-diagonal linear both;
+          animation-timeline: view(block);
+        }
+      }
+    }
+  }
+
 }
+@keyframes dh-home-float {
+  from { transform: skewX(0deg) scaleY(1); }
+  to { transform: skewX(-.55deg) scaleY(1.009); }
+}
+@keyframes dh-home-diagonal {
+  from { translate: 0 0; }
+  to { translate: calc(-1 * var(--home-drift)) 0; }
+}
+
 #layout #browse-page #header-group [role="heading"] {
   text-transform: uppercase;
   font-weight: 950;
@@ -835,6 +982,377 @@ ytmusic-search-suggestions-section-renderer,
   animation: dh-glow-out .55s ease-out forwards;
 }
 
+/* Artist stage. Keep the native shelves together so continuations and
+   horizontal carousel controls stay inside the same vertical scrollport. */
+@media (min-width: 1100px) and (min-height: 620px) {
+  html:has(#layout #browse-page:not([hidden]) ytmusic-section-list-renderer):has(
+    #layout #browse-page:not([hidden]):is([page-type="MUSIC_PAGE_TYPE_ARTIST"], [is-artist-page]),
+    #layout #browse-page:not([hidden]) ytmusic-immersive-header-renderer:not([hidden])
+  ) {
+    overflow-y: hidden !important;
+  }
+
+  #layout #browse-page:not([hidden]):is([page-type="MUSIC_PAGE_TYPE_ARTIST"], [is-artist-page],
+    :has(ytmusic-immersive-header-renderer:not([hidden]))):has(ytmusic-section-list-renderer) {
+    /* Extend the glass behind the player, but keep actions above it. */
+    --glass-height: calc(100dvh - var(--ytmusic-nav-bar-height, 64px));
+    --artist-height: calc(var(--glass-height) - var(--ytmusic-player-bar-height, 72px));
+    --portrait-width: 56%;
+    --shard: polygon(37% 0, 100% 0, 100% 52%, 59% 100%, 1% 100%, 0 78%, 18% 44%, 16% 41%);
+    position: relative !important;
+    isolation: isolate;
+    box-sizing: border-box;
+    min-height: var(--glass-height);
+    padding: 0 !important;
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: var(--portrait-width);
+      pointer-events: none;
+      clip-path: var(--shard);
+    }
+    &::before {
+      width: calc(var(--portrait-width) + .7%);
+      background: linear-gradient(120deg, #f02eb2 30%, #fff 30% 44%, #4afaff 44% 68%, #0720af 68%);
+      z-index: 0;
+    }
+    & :is(#background, .immersive-background):not(:has(ytmusic-section-list-renderer, ytmusic-immersive-header-renderer), ytmusic-section-list-renderer *, ytmusic-immersive-header-renderer *) {
+      position: absolute !important;
+      inset: 0 0 0 auto !important;
+      width: var(--portrait-width) !important;
+      height: var(--glass-height) !important;
+      max-height: none !important;
+      clip-path: var(--shard);
+      background-size: cover !important;
+      background-position: center !important;
+      transform: none !important;
+      opacity: 1 !important;
+      z-index: 1 !important;
+      pointer-events: none;
+      & img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover;
+        transform: scale(1.12) rotate(-5deg) !important;
+      }
+    }
+    &::after {
+      z-index: 2;
+      background:
+        linear-gradient(113deg, #ff22c3a8 21%, transparent 21% 28%, #fff4 28% 28.4%, transparent 28.4% 78%, #63eaff38 78%),
+        linear-gradient(168deg, transparent 53%, #010529e8 85%);
+    }
+    /* The gradient can wrap the entire artist page. Flatten only layout
+       wrappers so they cannot clip or reposition the banner and header. */
+    & :is(div, ytmusic-single-column-browse-results-renderer):not([hidden]):has(
+      ytmusic-section-list-renderer, ytmusic-immersive-header-renderer, ytmusic-visual-header-renderer
+    ):not(ytmusic-section-list-renderer *, ytmusic-immersive-header-renderer *) {
+      display: contents !important;
+    }
+    & :is(ytmusic-immersive-header-renderer, ytmusic-visual-header-renderer) {
+      position: absolute !important;
+      inset: 0 0 auto auto !important;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: stretch;
+      isolation: isolate;
+      width: var(--portrait-width) !important;
+      height: var(--glass-height) !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      max-width: none !important;
+      overflow: clip;
+      clip-path: var(--shard);
+      box-sizing: border-box;
+      padding: 0 !important;
+      margin: 0 !important;
+      background-color: transparent !important;
+      background-size: cover !important;
+      background-position: center !important;
+      transform: none !important;
+
+      /* Some artist pages keep the banner inside the immersive header. */
+      & :is(#background, .immersive-background, #image, .image, #thumbnail, yt-img-shadow, ytmusic-thumbnail-renderer, img):not(.buttons *, #buttons *, button *, a *) {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        margin: 0 !important;
+        object-fit: cover !important;
+        background-size: cover !important;
+        background-position: center !important;
+        pointer-events: none;
+        z-index: -2;
+      }
+      & img:not(.buttons *, #buttons *, button *, a *) {
+        transform: scale(1.12) rotate(-5deg) !important;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(113deg, #ec21ad99 20%, transparent 20% 28%, #fff5 28% 28.4%, transparent 28.4%),
+          linear-gradient(174deg, transparent 55%, #01032966 69%, #02062aea 89%);
+      }
+      & :is(#content, #header-content, .content, .header-content, #header, .container) {
+        position: static !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        box-sizing: border-box;
+      }
+      /* Keep the native scrim off the inset controls. Only the stage
+         paints a gradient, so it runs edge to edge behind the title. */
+      & :is(.gradient, #gradient, .background-gradient, .image-overlay, .scrim),
+      & :is(div, section):has(h1, .title):not([style*="url("]) {
+        background: transparent !important;
+      }
+      & :is(div, section):has(h1, .title)::before,
+      & :is(div, section):has(h1, .title)::after {
+        background: transparent !important;
+      }
+      & > :is(#content, div, section):has(h1, .title) {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: flex-end;
+        box-sizing: border-box;
+        width: 100% !important;
+        height: 100% !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 0 36% calc(var(--ytmusic-player-bar-height, 72px) + 3vh) 9% !important;
+      }
+      & :is(.image-container, #image-container, .background-container, #background-container):not(:has(h1, .title)) {
+        position: absolute !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        z-index: -2;
+        pointer-events: none;
+      }
+      & :is(h1, .title) {
+        font: italic 950 clamp(26px, 2.6vw, 68px)/1 var(--dh-menu-type) !important;
+        color: #68ffff !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere;
+        text-shadow: .06em .07em #0743ca;
+      }
+      & :is(.buttons, #buttons, .buttons-container) { flex-wrap: wrap !important; gap: 6px; max-width: 100%; }
+    }
+    & ytmusic-section-list-renderer:not(ytmusic-section-list-renderer ytmusic-section-list-renderer) {
+      position: absolute !important;
+      /* Run the frame beneath the portrait, keeping controls clear of its edge. */
+      inset: calc(var(--artist-height) * .15) 0 auto !important;
+      width: 100% !important;
+      height: calc(var(--artist-height) * .64) !important;
+      max-width: none !important;
+      box-sizing: border-box;
+      padding: 0 var(--portrait-width) 4vh max(5%, 78px) !important;
+      margin: 0 !important;
+      overflow: hidden auto !important;
+      overscroll-behavior-y: contain;
+      scrollbar-color: #66ffff #07092b;
+      scrollbar-width: thin;
+      transform: skewY(-8deg);
+      background: #03041df5;
+      border-block: clamp(7px, 1.2vh, 18px) solid white;
+      box-shadow: 0 -4px #ff235d, 0 10px #0029bc, 0 17px #01092c80;
+      z-index: -1;
+      & > #contents, & :is(ytmusic-shelf-renderer, ytmusic-carousel-shelf-renderer) {
+        margin-inline: 0 !important;
+        padding-inline: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        box-sizing: border-box;
+      }
+      & :is(ytmusic-shelf-renderer, ytmusic-carousel-shelf-renderer) {
+        padding-block: 2vh !important;
+        margin-block: 0 !important;
+        border-bottom: 3px solid white;
+      }
+      /* Extend the cards under the glass, keeping the native arrows in place. */
+      & > #contents {
+        overflow: visible !important;
+      }
+      & ytmusic-carousel-shelf-renderer {
+        --artist-extension: 22vw;
+        overflow: visible !important;
+        /* Leave the shelf and its navigation at their native width.
+           Only the horizontal scrolling viewport extends behind the shard. */
+        & ytmusic-carousel {
+          overflow: visible !important;
+          & > :is(#items, #scroll-container, #scrollable):not(:has(#header-group)) {
+            width: calc(100% + var(--artist-extension)) !important;
+            max-width: none !important;
+            overflow-x: auto;
+            scrollbar-width: none;
+          }
+        }
+        /* The last card must be able to scroll clear of the diagonal. */
+        & ytmusic-two-row-item-renderer:last-of-type {
+          margin-inline-end: var(--artist-extension) !important;
+        }
+      }
+      /* Artist rankings share the thumbnail slot with the native play control. */
+      & ytmusic-shelf-renderer {
+        counter-reset: track;
+        & > #contents {
+          width: calc(100% + 2vw) !important;
+          max-width: none !important;
+          overflow: visible !important;
+        }
+        & ytmusic-responsive-list-item-renderer {
+          counter-increment: track;
+          --track-ink: #c3c6e3;
+          display: flex !important;
+          position: relative;
+          align-items: center;
+          box-sizing: border-box;
+          width: 100% !important;
+          height: clamp(44px, 5.6vh, 58px) !important;
+          padding: 0 8px !important;
+          margin: 0 !important;
+          border: none !important;
+          border-radius: 5px;
+          background: transparent !important;
+          box-shadow: none !important;
+          color: var(--track-ink) !important;
+          &::before { content: none !important; }
+          & .left-items {
+            position: relative;
+            flex: 0 0 40px;
+            height: 40px;
+            margin-inline-end: 10px !important;
+            &::before {
+              content: counter(track);
+              position: absolute;
+              inset: 0;
+              display: grid;
+              place-items: center;
+              font: italic 400 24px/1 sans-serif;
+              color: var(--track-ink);
+              pointer-events: none;
+            }
+            & :is(ytmusic-thumbnail-renderer, .index) { opacity: 0; }
+          }
+          &:is(:hover,:focus-within,[play-button-state="playing"],[play-button-state="paused"],[selected],[aria-selected="true"],[aria-current="true"]) {
+            --track-ink: #252538;
+            background: white !important;
+            box-shadow: 0 6px #ff155c !important;
+            z-index: 1;
+            & :is(ytmusic-menu-renderer,#menu,ytmusic-like-button-renderer,.actions) {
+              --ytmusic-icon-inactive: var(--track-ink);
+              --ytmusic-icon-active: #064bc4;
+              color: var(--track-ink) !important;
+              & :is(button,yt-icon,yt-icon-button,tp-yt-paper-icon-button,svg) {
+                color: inherit !important;
+                fill: currentColor !important;
+              }
+              & [aria-pressed="true"] { color: #064bc4 !important; }
+            }
+          }
+          &:hover .left-items:has(ytmusic-thumbnail-renderer) {
+            &::before { opacity: 0; }
+            /* Paint the artwork above the native hover mask without intercepting clicks. */
+            & :is(ytmusic-thumbnail-renderer,yt-img-shadow,img) {
+              position: relative;
+              z-index: 10 !important;
+              pointer-events: none;
+              opacity: 1 !important;
+              filter: none !important;
+            }
+            & :is(ytmusic-thumbnail-overlay-renderer,.thumbnail-overlay,.overlay,#overlay,.scrim) {
+              background: transparent !important;
+              box-shadow: none !important;
+            }
+            & :is(.thumbnail,ytmusic-thumbnail-renderer,yt-img-shadow)::before,
+            & :is(.thumbnail,ytmusic-thumbnail-renderer,yt-img-shadow)::after,
+            & ytmusic-thumbnail-overlay-renderer::before,
+            & ytmusic-thumbnail-overlay-renderer::after { content: none !important; }
+            /* Keep the native click target over the unobstructed cover. */
+            & ytmusic-play-button-renderer { opacity: 0 !important; }
+          }
+          @media (max-width: 1300px) {
+            & :is(ytmusic-like-button-renderer,ytmusic-menu-renderer) {
+              width: auto !important;
+              margin: 0 !important;
+              & :is(yt-icon-button,tp-yt-paper-icon-button) {
+                width: 30px !important;
+                padding-inline: 3px !important;
+              }
+            }
+          }
+          /* Title and album above credits and the unabridged play count. */
+          & .flex-columns {
+            display: grid !important;
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            grid-template-columns: minmax(0, 1fr) minmax(max-content, 36%);
+            & .title-column { grid-area: 1 / 1; }
+            gap: 1px 12px;
+            align-items: center;
+            & .secondary-flex-columns { display: contents !important; }
+            & :is(.title-column,.secondary-flex-columns > :not([hidden])) {
+              min-width: 0 !important;
+              width: auto !important;
+              max-width: none !important;
+              margin: 0 !important;
+              overflow: hidden;
+            }
+            & :is(.title,.song-title,yt-formatted-string,.secondary-flex-columns > :not([hidden])) {
+              display: block !important;
+              color: var(--track-ink) !important;
+              text-shadow: none !important;
+              white-space: nowrap !important;
+              overflow: hidden !important;
+              text-overflow: ellipsis !important;
+              line-height: 19px !important;
+            }
+            & a {
+              display: inline !important;
+              color: var(--track-ink) !important;
+              margin: 0 !important;
+            }
+            & .secondary-flex-columns > :not([hidden]) {
+              grid-area: 2 / 1;
+              font-size: 13px !important;
+              & :is(a,yt-formatted-string) { font-size: inherit !important; }
+              &:nth-child(2 of :not([hidden])) {
+                grid-area: 2 / 2;
+                justify-self: end;
+                width: max-content !important;
+              }
+              &:nth-child(3 of :not([hidden])) {
+                grid-area: 1 / 2;
+                contain: inline-size;
+                text-align: right;
+              }
+            }
+          }
+        }
+      }
+      & :is(h2, [role="heading"]) {
+        font: italic 950 clamp(24px, 2.5vw, 60px)/1.1 var(--dh-menu-type) !important;
+        text-transform: uppercase;
+        color: white;
+      }
+    }
+  }
+}
+
 /* Albums and playlists own their two-column layout, lazy loading and row controls. */
 #browse-page :is(ytmusic-playlist-shelf-renderer,ytmusic-shelf-renderer) ytmusic-responsive-list-item-renderer {
   background-color: rgb(2 17 73 / .68);
@@ -898,62 +1416,415 @@ ytmusic-search-suggestions-section-renderer,
 }
 #layout #browse-page ytmusic-grid-renderer :is(.title,.subtitle) { padding-inline: 5px; }
 
-/* Track roster. Reverse the two actual columns, retaining native sticky positioning. */
-@media (min-width: 1100px) {
-  #browse-page ytmusic-two-column-browse-results-renderer:has(> #secondary):has(ytmusic-responsive-header-renderer) {
-    flex-direction: row-reverse !important;
-    column-gap: 3vw;
+/* Social Link — native track list, portrait and release details. */
+@media (min-width: 1100px) and (min-height: 620px) {
+  /* Track cards for albums and playlists. */
+  #layout #browse-page:is([is-album-detail-page],[is-playlist-detail-page],[page-type="MUSIC_PAGE_TYPE_ALBUM"],[page-type="MUSIC_PAGE_TYPE_PLAYLIST"])
+    ytmusic-two-column-browse-results-renderer:has(> #secondary):has(ytmusic-responsive-header-renderer) > #secondary {
+    & ytmusic-responsive-list-item-renderer {
+      --paper: #101052;
+      --ink: #68ffff;
+      --strip: #69ffff;
+      --caption: #060d38;
+      transform: skewX(-5.71deg);
+      position: relative;
+      isolation: isolate;
+      display: flex !important;
+      align-items: center;
+      box-sizing: border-box;
+      width: 92% !important;
+      min-width: 0 !important;
+      max-width: 92% !important;
+      height: clamp(78px, 10vh, 106px) !important;
+      margin: 0 0 7px 4% !important;
+      padding: 0 5% 0 2% !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      color: var(--ink) !important;
+      &::before {
+        inset: 0 2.5% !important;
+        clip-path: none !important;
+        transform: skewX(9deg);
+        box-shadow: none;
+        opacity: 1 !important;
+        background: var(--paper) !important;
+        animation: none !important;
+        z-index: -2;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 58% 5% 7% 7%;
+        background: var(--strip);
+        z-index: -1;
+        pointer-events: none;
+      }
+      &:is(:hover,:focus-within,[selected],[play-button-state="playing"],[play-button-state="paused"],[aria-current="true"]) {
+        --paper: white;
+        --ink: black;
+        --strip: black;
+        --caption: white;
+        & .index { color: white !important; background: black; border-color: white; }
+        &::before { box-shadow: inset -7px 4px #ff1835; }
+      }
+      /* Keep the rotated corners inside the native 48px thumbnail. */
+      & .index {
+        flex: none;
+        box-sizing: border-box;
+        width: 29px !important;
+        height: 38px !important;
+        text-align: center;
+        rotate: 16deg;
+        color: var(--strip) !important;
+        font: bold 15px/34px Georgia,serif !important;
+        background: var(--caption);
+        border: 2px solid var(--strip);
+        margin: 0 !important;
+        text-shadow: none;
+      }
+      & > .index { margin-inline: 7px 13px !important; }
+      & .left-items { flex-shrink: 0; margin-right: 6px; }
+      & ytmusic-play-button-renderer {
+        --ytmusic-play-button-icon-color: white;
+        --ytmusic-play-button-background-color: #101052;
+      }
+      &:is(:hover,:focus-within) ytmusic-play-button-renderer {
+        background: #101052 !important;
+        color: white !important;
+      }
+      & .flex-columns {
+        flex: 1 1 0 !important;
+        min-width: 0;
+        display: flex !important;
+        flex-direction: column !important;
+        position: static !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        height: 100%;
+        gap: 0 !important;
+      }
+      & .title-column {
+        flex: none !important;
+        width: 100% !important;
+        display: flex;
+        align-items: center;
+        height: 55%;
+        min-width: 0;
+        overflow: hidden;
+      }
+      & :is(.title,.title a,.song-title,.song-title a) {
+        font: italic 800 clamp(19px,2cqw,34px)/1.15 var(--dh-menu-type) !important;
+        color: var(--ink) !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* Use the full strip, independent of the native action column. */
+      & .flex-columns > :is(.secondary-flex-columns,.byline,small) {
+        position: absolute !important;
+        inset: 58% 6% 7% 10%;
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        flex-flow: row nowrap !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        gap: .35em;
+        overflow: hidden;
+        text-align: center;
+        & > :not([hidden]) {
+          flex: 0 1 auto !important;
+          min-width: 0 !important;
+          width: auto !important;
+          margin: 0 !important;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        & > :last-child:not(:only-child) { flex-shrink: 0 !important; max-width: 40%; }
+      }
+      & :is(.secondary-flex-columns,.secondary-flex-columns *, .byline,.byline *,small) {
+        color: var(--caption) !important;
+        font-size: clamp(12px,1cqw,17px) !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+      }
+      /* Keep native timestamps in the title band after the hover controls. */
+      & :is(.fixed-columns,.fixed-column,.duration,.fixed-column yt-formatted-string) {
+        visibility: visible !important;
+        opacity: 1 !important;
+        color: var(--ink) !important;
+        -webkit-text-fill-color: currentColor !important;
+        font: italic 950 clamp(19px,2.1cqw,34px)/1 var(--dh-menu-type) !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+      }
+      & :is(.fixed-columns,.fixed-column,.duration,.fixed-column yt-formatted-string) {
+        display: flex !important;
+        flex: none !important;
+        align-items: center;
+        justify-content: flex-end;
+        width: auto !important;
+        max-width: none !important;
+      }
+      & > :is(.fixed-column,.duration,.fixed-columns) {
+        position: relative !important;
+        inset: auto !important;
+        order: 10;
+        align-self: flex-start;
+        height: 55% !important;
+        min-width: 2.5em;
+        margin: 0 0 0 .35em !important;
+        z-index: 1;
+      }
+      /* YouTube Music can overlay the selection control on the timestamp.
+         Keep both in flow, including when the checkbox is inside the time column. */
+      & :is(.fixed-columns,.fixed-column) {
+        gap: 10px;
+        overflow: visible !important;
+      }
+      & :is(#checkbox-container,.checkbox-container,#selection-checkbox,#checkbox,.checkbox,
+            ytmusic-checkbox-renderer,tp-yt-paper-checkbox,yt-checkbox-renderer,
+            input[type="checkbox"],[role="checkbox"]):not([hidden]) {
+        position: relative !important;
+        inset: auto !important;
+        transform: none !important;
+        translate: none !important;
+        flex: 0 0 auto !important;
+        order: 11;
+        margin: 0 !important;
+        pointer-events: auto !important;
+      }
+      & > :is(#checkbox-container,.checkbox-container,#selection-checkbox,#checkbox,.checkbox,
+              ytmusic-checkbox-renderer,tp-yt-paper-checkbox,yt-checkbox-renderer,
+              input[type="checkbox"],[role="checkbox"]):not([hidden]) {
+        align-self: center;
+        translate: 0 -17px !important;
+        margin-inline-start: 10px !important;
+      }
+      & :is(ytmusic-menu-renderer,#menu,ytmusic-like-button-renderer,.actions) {
+        --ytmusic-secondary-text: var(--ink);
+        --ytmusic-icon-inactive: var(--ink);
+        --ytmusic-icon-active: var(--ink);
+        --yt-spec-icon-inactive: var(--ink);
+        --yt-spec-icon-active: var(--ink);
+        color: var(--ink) !important;
+        & :is(button,yt-icon,yt-icon-button,tp-yt-paper-icon-button,svg) {
+          color: var(--ink) !important;
+          fill: currentColor !important;
+        }
+      }
+      & > :is(ytmusic-menu-renderer,#menu,.actions,ytmusic-like-button-renderer) {
+        align-self: flex-start;
+        margin-top: 5px;
+      }
+    }
   }
-  #browse-page ytmusic-two-column-browse-results-renderer:has(ytmusic-responsive-header-renderer) > #primary {
-    margin-inline: 0 !important;
-  }
-  #browse-page ytmusic-two-column-browse-results-renderer:has(ytmusic-responsive-header-renderer) > #secondary {
-    min-width: 0; margin-inline: 0 !important;
-  }
-}
-#layout #browse-page ytmusic-two-column-browse-results-renderer #secondary ytmusic-responsive-list-item-renderer {
-  --stripe:#00d8ff;
-  --paper:#040513;
-  --ink:white;
-  --sub:#91dcff;
-  --time:#fff46b;
-  background: transparent !important;
-  box-shadow:none;
-  border-color: transparent;
-  padding-inline: 12px 3% !important;
-  box-sizing:border-box;
-  &:nth-child(4n+2) { --stripe:#ff458e; }
-  &:nth-child(4n+3) { --stripe:#6463ff; }
-  &:nth-child(4n) { --stripe:#ffbc16; }
-  &::before {
-    inset: 2px 0;
-    opacity: 1 !important;
-    clip-path:polygon(0 0,100% 0,98% 100%,0 100%) !important;
-    background: linear-gradient(27deg,var(--stripe) 0 5%,transparent 5.2%),
-      linear-gradient(110deg, #162450 0 9%,var(--stripe) 9% 9.5%,var(--paper) 9.6% 99%,#ff284c 99%) !important;
-    box-shadow:inset 4px 0 var(--stripe);
-    animation:none !important;
-    transition: inset .24s var(--dh-cut),box-shadow .2s;
-  }
-  &:is(:hover,:focus-within,[selected],[play-button-state="playing"],[play-button-state="paused"],[aria-current="true"]) {
-    --paper:white; --ink:#03081a; --sub:#184373; --time:#002164;
-    color:var(--ink) !important;
-    &::before { inset:0; box-shadow:inset 0 3px #ff2349,inset -16px 0 #ff2349; }
-  }
-  & :is(.title,.title a,.song-title,.song-title a,.title-column .title,.title-column .title a) {
-    color:var(--ink) !important; font-weight:800;
-  }
-  & :is(.byline,.byline a,.secondary-flex-columns,.secondary-flex-columns a,.secondary-flex-columns yt-formatted-string,small) {color:var(--sub) !important}
-  & :is(.duration,.fixed-column,.fixed-column yt-formatted-string) {
-    font:italic 800 16px/1.3 var(--dh-detail-type);
-    color:var(--time) !important;
-    text-decoration: underline 2px; text-underline-offset: 3px;
-  }
-  & .index {color:#fff !important; text-shadow:1px 2px #061138}
-  & :is(.thumbnail,.song-image) {clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
-  & :is(ytmusic-menu-renderer,#menu) {--ytmusic-secondary-text:var(--ink);color:var(--ink)}
-}
 
+  /* Lock only the viewport. YouTube Music wrappers can be shorter than their contents. */
+  html:has(
+    #browse-page:is([is-album-detail-page],[is-playlist-detail-page],[page-type="MUSIC_PAGE_TYPE_ALBUM"],[page-type="MUSIC_PAGE_TYPE_PLAYLIST"]):not([hidden])
+    ytmusic-two-column-browse-results-renderer:not([hidden]) > #secondary
+  ):has(#browse-page:not([hidden]) ytmusic-responsive-header-renderer) {
+    overflow-y: hidden !important;
+  }
+  #layout #browse-page:is([is-album-detail-page],[is-playlist-detail-page],[page-type="MUSIC_PAGE_TYPE_ALBUM"],[page-type="MUSIC_PAGE_TYPE_PLAYLIST"]) {
+    --dh-release-label: "ALBUM";
+    &:is([is-playlist-detail-page], [page-type="MUSIC_PAGE_TYPE_PLAYLIST"]) {
+      --dh-release-label: "PLAYLIST";
+    }
+    & ytmusic-two-column-browse-results-renderer:has(> #secondary):has(ytmusic-responsive-header-renderer) {
+      --top-edge: var(--ytmusic-nav-bar-height, 64px);
+      --stage-height: calc(100dvh - var(--top-edge) - var(--ytmusic-player-bar-height, 72px));
+      display: grid !important;
+      container-type: inline-size;
+      grid-template-columns: minmax(0, 44%) 28% 28%;
+      position: relative;
+      /* Subtract the coat from the white diagonal so the water shows through. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--stage-height);
+        z-index: -1;
+        pointer-events: none;
+        background: white;
+        clip-path: polygon(0 100%, 90% 0, 100% 0, 100% 100%);
+        /* Portrait centre = 44% + a quarter of the remaining 56%. */
+        --cut-width: min(49cqw, var(--stage-height) / 1.3);
+        /* Extend the curved edge 300 SVG units past the portrait. */
+        mask-image: linear-gradient(black,black), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-300%20200%201300%201300%22%3E%3Cpath%20id%3D%22panels%22%20d%3D%22M115%201326L88%201289Q165%201015%20165%20589L63%20493Q223%20475%20423%20267L599%20285Q799%20444%20985%20474L888%20793L1000%201430L1000%201500H149L166%201415L115%201326Z%22/%3E%3Cstyle%3E%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B%23panels%7Banimation%3Apanels%204.8s%20ease-in-out%20infinite%7D%40keyframes%20panels%7B0%25%2C100%25%7Bd%3Apath%28%22M115%201326L88%201289Q165%201015%20165%20589L63%20493Q223%20475%20423%20267L599%20285Q799%20444%20985%20474L888%20793L1000%201430L1000%201500H149L166%201415L115%201326Z%22%29%7D24%25%7Bd%3Apath%28%22M115%201326L88%201289Q155%201006%20156%20585L57%20489Q216%20471%20423%20267L599%20285Q792%20440%20976%20470L880%20789L997%201430L1000%201500H149L166%201415L115%201326Z%22%29%7D48%25%7Bd%3Apath%28%22M115%201326L88%201289Q128%20990%20149%20587L55%20491Q218%20477%20423%20267L599%20285Q798%20447%20982%20477L870%20784L970%201415L1000%201500H149L166%201415L115%201326Z%22%29%7D73%25%7Bd%3Apath%28%22M115%201326L88%201289Q141%201008%20163%20593L66%20496Q227%20478%20423%20267L599%20285Q804%20448%20990%20477L890%20796L983%201423L1000%201500H149L166%201415L115%201326Z%22%29%7D%7D%7D%3C/style%3E%3C/svg%3E");
+        mask-size: 100% 100%, calc(var(--cut-width) * 1.3) 100%;
+        mask-position: center, calc(50% + 8cqw - var(--cut-width) * .15) center;
+        mask-repeat: no-repeat;
+        mask-composite: subtract;
+      }
+      &::after {
+        content: var(--dh-release-label);
+        position: absolute;
+        top: calc(var(--stage-height) - 2vh);
+        right: 0;
+        writing-mode: vertical-rl;
+        white-space: nowrap;
+        transform: translateY(-100%) rotate(180deg);
+        z-index: -1;
+        font: italic 1000 min(12cqw, var(--stage-height) * .22)/1 var(--dh-menu-type);
+        letter-spacing: -.045em;
+        color: #929292;
+        pointer-events: none;
+        user-select: none;
+      }
+      width: 100% !important;
+      max-width: none !important;
+      padding-inline: 0 !important;
+      align-items: start;
+      gap: 0;
+      isolation: isolate;
+      margin-block: 0 !important;
+      /* Keep native menus and playback targets inside the track column. */
+      & > #secondary {
+        grid-area: 1 / 1;
+        min-width: 0 !important;
+        box-sizing: border-box;
+        margin: 0 !important;
+        padding: 0 0 5vh !important;
+        z-index: 1;
+        /* Skew the scroll axis, then straighten each track around its
+           own centre. Reserve the horizontal run inside the left column. */
+        --run: calc(var(--stage-height) * .1);
+        width: calc(100% - var(--run)) !important;
+        max-height: var(--stage-height);
+        overflow: hidden auto;
+        overscroll-behavior-y: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #69ffff transparent;
+        transform-origin: top left;
+        transform: skewX(5.71deg);
+        & :is(ytmusic-section-list-renderer, ytmusic-shelf-renderer, ytmusic-playlist-shelf-renderer, #contents) {
+          width: 100% !important;
+          min-width: 0 !important;
+          max-width: 100% !important;
+          margin-inline: 0 !important;
+          padding-inline: 0 !important;
+          box-sizing: border-box;
+        }
+        &::before {
+          content: "LIST";
+          transform: skewX(-5.71deg);
+          display: block;
+          font: italic 1000 min(6cqw, 10vh)/1 var(--dh-menu-type);
+          letter-spacing: -.055em;
+          color: white;
+          padding: 3vh 0 .1em 2%;
+        }
+      }
+      /* The middle and right columns share a sticky containing block.
+         Crop 200 units above the mouth. Card center is (460,410) after cropping. */
+      & > :is(#primary, ytmusic-responsive-header-renderer) {
+        --art: min(49cqw, var(--stage-height) / 1.3);
+        grid-area: 1 / 2 / 2 / 4;
+        position: sticky !important;
+        top: var(--top-edge) !important;
+        display: flex;
+        flex-direction: column;
+        width: 100% !important;
+        max-width: none !important;
+        height: var(--stage-height);
+        max-height: var(--stage-height) !important;
+        box-sizing: border-box;
+        overflow: visible !important;
+        padding: 3vh 1cqw 4vh 29cqw !important;
+        background: transparent !important;
+        isolation: isolate;
+        &::before {
+          content: "";
+          position: absolute;
+          z-index: -1;
+          pointer-events: none;
+          top: 0;
+          /* Extra space on the left for the moving hem. */
+          left: calc(25% - var(--art) * .66);
+          width: calc(var(--art) * 1.16);
+          height: 100%;
+          background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-160%20200%201160%201300%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22hair%22%20x2%3D%22.82%22%20y2%3D%22.68%22%3E%3Cstop%20stop-color%3D%22%2315fbff%22%20stop-opacity%3D%220%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%2305c8fd%22%20stop-opacity%3D%22.74%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23064abf%22%20stop-opacity%3D%22.18%22/%3E%3C/linearGradient%3E%0A%3ClinearGradient%20id%3D%22coat%22%20x1%3D%220%22%20y1%3D%22.5%22%20x2%3D%221%22%20y2%3D%22.2%22%3E%3Cstop%20stop-color%3D%22%23074bff%22%20stop-opacity%3D%220%22/%3E%3Cstop%20offset%3D%22.58%22%20stop-color%3D%22%230032be%22%20stop-opacity%3D%22.14%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2302258d%22%20stop-opacity%3D%22.68%22/%3E%3C/linearGradient%3E%0A%3ClinearGradient%20id%3D%22glow%22%20x2%3D%221%22%20y2%3D%22.32%22%3E%3Cstop%20stop-color%3D%22%2311faff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23a7ffff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22/%3E%3C/linearGradient%3E%0A%3CradialGradient%20id%3D%22night%22%3E%3Cstop%20stop-color%3D%22%230255b0%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23010932%22/%3E%3C/radialGradient%3E%0A%3C/defs%3E%0A%3C%21--%20Open%20jacket%2C%20water%20visible%20through%20the%20panels%20--%3E%0A%3Cpath%20fill%3D%22url%28%23coat%29%22%20id%3D%22panels%22%20d%3D%22M0%201293Q179%201029%20165%20589L63%20493Q223%20475%20423%20267L599%20285Q799%20444%20985%20474L888%20793L1000%201430L572%201500L352%201453L238%201194Z%22/%3E%0A%3C%21--%20Fingers%20emerge%20behind%20the%20sweeping%20cyan%20hem.%20--%3E%0A%3Cstyle%3E%0A%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B%0A%23chest%7Btransform-origin%3A400px%201320px%3Banimation%3Abreath%205.6s%20ease-in-out%20infinite%7D%0A%40keyframes%20breath%7B0%25%2C94%25%2C100%25%7Btransform%3Anone%7D40%25%7Btransform%3AskewX%28-.12deg%29%20scaleY%281.007%29%7D%7D%0A%23head%7Btransform-origin%3A464px%20282px%3Banimation%3Anod%205.6s%20.23s%20ease-in-out%20infinite%7D%0A%40keyframes%20nod%7B0%25%2C95%25%2C100%25%7Btransform%3Anone%7D44%25%7Btransform%3AtranslateY%282px%29%20rotate%28.85deg%29%7D%7D%0A%23fringe%7Btransform-origin%3A441px%2090px%3Banimation%3Adrift%204.8s%20.12s%20ease-in-out%20infinite%7D%0A%23bow%7Btransform-origin%3A420px%20360px%3Banimation%3Adrift%204.8s%20.19s%20ease-in-out%20infinite%7D%0A%40keyframes%20drift%7B0%25%2C100%25%7Btransform%3Arotate%28-1deg%29%7D43%25%7Btransform%3Arotate%282.8deg%29%7D76%25%7Btransform%3Arotate%28.2deg%29%7D%7D%0A%23player%2C%23marks%7Btransform-origin%3A326px%201095px%3Banimation%3Apendulum%204.8s%20.42s%20ease-in-out%20infinite%7D%0A%40keyframes%20pendulum%7B0%25%2C100%25%7Btransform%3Arotate%28-2deg%29%7D45%25%7Btransform%3Arotate%285deg%29%7D80%25%7Btransform%3Arotate%28-.6deg%29%7D%7D%0A%23reach%7Btransform-origin%3A698px%20859px%3Banimation%3Alift%205.6s%20.36s%20ease-in-out%20infinite%7D%0A%40keyframes%20lift%7B0%25%2C95%25%2C100%25%7Btransform%3Anone%7D43%25%7Btransform%3Atranslate%282px%2C-9px%29%20rotate%281.25deg%29%7D%7D%0A%0A%23hand%7Btransform-origin%3A132px%201390px%3Banimation%3Asway%204.8s%20.38s%20ease-in-out%20infinite%7D%0A%40keyframes%20sway%7B0%25%2C100%25%7Btransform%3Arotate%28-3deg%29%7D50%25%7Btransform%3Atranslate%28-5px%2C-4px%29%20rotate%283deg%29%7D%7D%0A%7D%0A%3C/style%3E%0A%3Cpath%20fill%3D%22%23a5b0c7%22%20d%3D%22M46%201500L139%201380L193%201370L157%201472L146%201431L112%201441Z%22/%3E%0A%3Cg%20id%3D%22hand%22%20stroke%3D%22%2354b8c1%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M96%201389L177%201380L166%201442L151%201477L135%201503H114L98%201468Z%22/%3E%0A%3Cpath%20fill%3D%22%2387f5ef%22%20stroke%3D%22none%22%20d%3D%22M97%201415L112%201417L103%201472L99%201465ZM158%201412L155%201467L151%201457L150%201422Z%22/%3E%0A%3Cpath%20fill%3D%22%23c3ffff%22%20d%3D%22M128%201425L122%201458L134%201484L141%201496L136%201500L119%201475L116%201456Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M127%201446Q143%201447%20151%201466L150%201480Q144%201489%20135%201478L123%201460Z%22/%3E%0A%3Cpath%20fill%3D%22none%22%20d%3D%22M130%201466L145%201478M105%201423L102%201461%22/%3E%0A%3C/g%3E%0A%3Cstyle%3E%0A%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B%0A%23coat-tail%7Banimation%3Abillow%204.8s%20.28s%20cubic-bezier%28.42%2C0%2C.71%2C.52%29%20infinite%7D%0A%40keyframes%20billow%7B%0A0%25%2C100%25%7Bd%3Apath%28%22M272%201035C204%201160%2074%201289%20-45%201400C16%201387%2094%201436%20164%201422L180%201345L175%201333Q192%201213%20245%201187Z%22%29%7D%0A24%25%7Bd%3Apath%28%22M272%201035C175%201122%2037%201243%20-78%201374C1%201330%20100%201420%20163%201415L177%201341L172%201330Q189%201211%20245%201187Z%22%29%3Banimation-timing-function%3Acubic-bezier%28.22%2C.36%2C.55%2C1%29%7D%0A48%25%7Bd%3Apath%28%22M272%201035C157%201143%2038%201203%20-126%201303C-31%201291%2079%201364%20159%201397L171%201336L166%201325Q182%201204%20245%201187Z%22%29%7D%0A73%25%7Bd%3Apath%28%22M272%201035C198%201166%2056%201255%20-99%201325C-21%201329%2085%201417%20161%201411L176%201340L171%201329Q188%201210%20245%201187Z%22%29%3Banimation-timing-function%3Acubic-bezier%28.22%2C.36%2C.55%2C1%29%7D%0A%7D%0A%7D%0A%3C/style%3E%0A%3Cpath%20id%3D%22coat-tail%22%20fill%3D%22%2300def5%22%20d%3D%22M272%201035C204%201160%2074%201289%20-45%201400C16%201387%2094%201436%20164%201422L180%201345L175%201333Q192%201213%20245%201187Z%22/%3E%0A%3Cpath%20fill%3D%22%23001678%22%20opacity%3D%22.55%22%20d%3D%22M239%201183L623%201270L761%201500H149Z%22/%3E%0A%3Cg%20id%3D%22chest%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M396%20270L559%20309L652%20348Q417%20780%20533%201360Q324%201356%20193%201237L218%201157L189%201196Q317%20930%20300%20731Z%22/%3E%0A%3Cpath%20fill%3D%22url%28%23glow%29%22%20d%3D%22M196%201237L295%20952L259%201101L393%201128L267%201136L228%201186L375%201220L246%201213Q330%201292%20526%201321L533%201360Q332%201346%20196%201237M291%20917L299%20705L418%20530Z%22/%3E%0A%3Cpath%20fill%3D%22%2370f6fe%22%20opacity%3D%22.6%22%20d%3D%22M243%201234L472%201288L393%201245L521%201281L475%201228L489%201158L454%201204L333%201191L375%201221Z%22/%3E%0A%3Cpath%20fill%3D%22%230745be%22%20opacity%3D%22.68%22%20d%3D%22M352%201062L308%201313L319%201317ZM520%20826L486%201192L480%20934Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M278%201334L394%201383L358%201480L240%201416Z%22/%3E%0A%3Cpath%20fill%3D%22%23082b9d%22%20opacity%3D%22.55%22%20id%3D%22lapel%22%20d%3D%22M641%20327L487%20826L620%20609L584%20597L813%20427L643%20531L716%20396Z%22/%3E%0A%3Cpath%20fill%3D%22%2327e8ff%22%20opacity%3D%22.68%22%20id%3D%22trim%22%20d%3D%22M645%20336L494%20728L523%20610L631%20347ZM281%20429L207%20609L229%20503L155%20523Z%22/%3E%0A%3Cpath%20fill%3D%22%23b5fffa%22%20d%3D%22M294%20935L370%20871L311%20972L267%201027ZM378%201097L482%201030L461%201074ZM227%201185Q346%201217%20511%201212L517%201240Q341%201221%20227%201185Z%22/%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23349db8%22%20stroke-width%3D%222%22%20opacity%3D%22.65%22%20d%3D%22M441%20849Q395%201011%20368%201102L337%201315M423%20846L397%20967M331%201140L318%201191M365%201224L353%201298M215%201211Q379%201324%20522%201329%22/%3E%0A%3Cpath%20fill%3D%22%2300dfea%22%20opacity%3D%22.5%22%20d%3D%22M218%201165L271%201133L310%201204L241%201187ZM403%201237Q496%201262%20515%201247L509%201266Z%22/%3E%0A%3Cg%20fill%3D%22%23deffff%22%20stroke%3D%22%236ccdd7%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%22387%22%20cy%3D%221048%22%20r%3D%227%22/%3E%3Ccircle%20cx%3D%22364%22%20cy%3D%221162%22%20r%3D%227%22/%3E%3C/g%3E%0A%3C%21--%20Neck%2C%20shirt%20and%20ribbon%20--%3E%0A%3Cpath%20fill%3D%22white%22%20stroke%3D%22%232199bf%22%20stroke-width%3D%224%22%20d%3D%22M383%20208L578%20168L601%20283L648%20322L490%20511L463%20382L353%20445L399%20302Z%22/%3E%0A%3Cpath%20fill%3D%22%236fefff%22%20d%3D%22M390%20254L444%20368L458%20318L588%20224L583%20183L397%20234ZM477%20342L604%20276L587%20289L460%20350L490%20485Z%22/%3E%0A%3Cpath%20fill%3D%22%23020b23%22%20d%3D%22M420%20353L467%20363L475%20449L435%20399L391%20491L316%20546L408%20402L358%20427L279%20544L307%20455L364%20389Z%22/%3E%0A%3Cpath%20fill%3D%22%2300196d%22%20d%3D%22M342%20787L313%201081L326%201107L342%201074L358%20809ZM480%20776L337%201107L352%201116L501%20789Z%22/%3E%0A%3Cg%20id%3D%22player%22%3E%3Cpath%20fill%3D%22%23082c9b%22%20d%3D%22M305%201086L353%201099L321%201246Q298%201262%20274%201235Z%22/%3E%0A%3Cpath%20fill%3D%22%235fffff%22%20d%3D%22M309%201100L322%201102L297%201220Z%22/%3E%3C/g%3E%0A%3C%21--%20Collar%20piping%2C%20bow%20loops%20and%20player%20cable%20--%3E%0A%3Cpath%20fill%3D%22%2300122d%22%20d%3D%22M593%20253Q622%20256%20604%20276ZM391%20291L335%20386L373%20354Z%22/%3E%0A%3Cpath%20fill%3D%22%23acfaff%22%20d%3D%22M576%20238L586%20277L567%20299L581%20290L590%20278L585%20242ZM396%20290L415%20316L423%20351L413%20326Z%22/%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23349db8%22%20stroke-width%3D%222%22%20d%3D%22M584%20249L591%20281L464%20350M402%20304L410%20334L388%20366%22/%3E%0A%3Cg%20id%3D%22bow%22%3E%3Cpath%20fill%3D%22%23020719%22%20d%3D%22M429%20355Q342%20390%20279%20485L217%20535L214%20562Q281%20538%20322%20476L387%20390L417%20381ZM429%20355L451%20362L465%20397L440%20380L417%20405Z%22/%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23020719%22%20stroke-width%3D%226%22%20d%3D%22M408%20371C300%20379%20238%20443%20307%20423Q353%20395%20408%20371Z%22/%3E%3C/g%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%230a329a%22%20stroke-width%3D%224%22%20d%3D%22M282%20965Q270%201020%20322%201067L321%201098%22/%3E%0A%3Cpath%20fill%3D%22%23032070%22%20d%3D%22M308%201074L343%201080L336%201109L307%201100Z%22/%3E%0A%3Cg%20id%3D%22marks%22%3E%3Cpath%20fill%3D%22%2349eaff%22%20d%3D%22M325%201107L344%201113L342%201118L324%201112ZM318%201123L337%201129L335%201132L318%201126Z%22/%3E%3C/g%3E%0A%3Cg%20id%3D%22head%22%3E%3C%21--%20Face%20cut%20out%20beneath%20a%20translucent%20fringe%20--%3E%0A%3Cpath%20fill%3D%22white%22%20stroke%3D%22%233cb4cd%22%20stroke-width%3D%223%22%20d%3D%22M350%20120L353%20208L392%20257Q439%20311%20461%20308L552%20257L596%20210L607%20135L510%2036Z%22/%3E%0A%3Cpath%20fill%3D%22%23a4ffff%22%20d%3D%22M353%20205L400%20253L419%20238L453%20253L434%20238L426%20196L402%20205L362%20138ZM559%20222L594%20179L566%20252L478%20299Z%22/%3E%0A%3Cpath%20fill%3D%22%230567ad%22%20d%3D%22M425%20206L433%20217L441%20214ZM415%20246Q441%20242%20477%20252L442%20249Z%22/%3E%0A%3Cpath%20fill%3D%22%238efaff%22%20d%3D%22M436%20260L463%20261L450%20268Z%22/%3E%0A%3Cpath%20fill%3D%22%23063277%22%20d%3D%22M481%20167Q524%20169%20551%20144L546%20153L562%20143Q542%20169%20517%20173L491%20177Z%22/%3E%0A%3Cpath%20fill%3D%22%2304e9ff%22%20d%3D%22M505%20170L532%20163Q524%20189%20505%20170%22/%3E%0A%3Cg%20id%3D%22fringe%22%3E%3Cpath%20fill%3D%22url%28%23hair%29%22%20d%3D%22M293%20235L282%20138L252%20180L290%2050L227%2093L328%200H664L704%20157L656%2096L625%20252L612%20202L541%20270L564%20205L494%20250L536%20186L437%20225L455%20171L375%20226L385%20193L343%20254L339%20188Z%22/%3E%0A%3Cpath%20fill%3D%22%2302c7f6%22%20d%3D%22M339%20193L370%2059L330%20114L403%200H481L407%20142L429%20118L367%20203L374%20171ZM421%20206L536%2048L496%20148L563%2094L439%20221L469%20163ZM578%2029L637%200L655%20114L626%2081L602%20180L598%2097L547%20149Z%22/%3E%0A%3Cpath%20fill%3D%22%230757ae%22%20opacity%3D%22.55%22%20d%3D%22M470%200L383%20166L486%2037L458%2062L522%200ZM580%2044L545%20133L569%20113L520%20171ZM313%20233L353%2075L314%20134Z%22/%3E%3C/g%3E%3C/g%3E%3C/g%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22wrist-light%22%20cx%3D%22.21%22%20cy%3D%22.66%22%20r%3D%22.29%22%3E%3Cstop%20stop-color%3D%22%2363f7ff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23d5ffff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22/%3E%3C/radialGradient%3E%0A%3ClinearGradient%20id%3D%22palm-edge%22%3E%3Cstop%20stop-color%3D%22%2367f6ff%22/%3E%3Cstop%20offset%3D%22.23%22%20stop-color%3D%22white%22/%3E%3C/linearGradient%3E%0A%3C/defs%3E%0A%3Cg%20id%3D%22reach%22%3E%3Cg%20transform%3D%22translate%28536%20399%29%20scale%28.77%20.91%29%22%20fill%3D%22white%22%20stroke%3D%22%2347b5c6%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%0A%3Cpath%20d%3D%22M107%20414L124%20383L291%20380Q323%20413%20319%20531Q313%20560%20279%20580L217%20591L153%20570L121%20514Q106%20454%20107%20414Z%22/%3E%0A%3Cpath%20fill%3D%22%2397ffff%22%20d%3D%22M110%20412L122%20398L154%20524L187%20546L122%20511Z%22/%3E%0A%3Cpath%20fill%3D%22%23071420%22%20d%3D%22M122%20398L286%20388Q297%20446%20294%20501L304%20495Q285%20545%20211%20556Q175%20554%20151%20532Z%22/%3E%0A%3Cpath%20fill%3D%22none%22%20d%3D%22M124%20410Q136%20483%20156%20531Q219%20585%20297%20510M217%20590L211%20575L291%20533M255%20575L246%20580L244%20577%22/%3E%0A%3Cpath%20fill%3D%22%23d1ffff%22%20stroke%3D%22none%22%20d%3D%22M219%20588L283%20561L316%20535L280%20579Z%22/%3E%0A%3C%21--%20Far%20fingers%20behind%20the%20curled%20foreground%20finger%20--%3E%0A%3Cpath%20d%3D%22M294%20160L317%2078L322%2045Q329%2023%20350%2014Q367%206%20365%2026L362%2053Q369%2090%20353%20143L318%20200Z%22/%3E%0A%3Cpath%20d%3D%22M267%20230L268%20184Q254%20155%20253%20131Q237%20100%20252%2073Q259%2056%20273%2055Q281%2054%20291%2092L307%20128L325%20158L322%20208L334%20265L316%20304L262%20276Z%22/%3E%0A%3Cpath%20fill%3D%22%23b3fbff%22%20stroke%3D%22none%22%20d%3D%22M264%20170L284%20213L266%20205L251%20185Z%22/%3E%0A%3Cpath%20fill%3D%22url%28%23palm-edge%29%22%20d%3D%22M115%20298L131%20197L131%20165L144%20111Q156%2066%20176%2096Q191%20117%20182%20173Q177%20228%20186%20237Q196%20242%20217%20226L260%20289L242%20356Z%22/%3E%0A%3Cpath%20fill%3D%22url%28%23wrist-light%29%22%20d%3D%22M116%20294Q103%20359%20117%20398L132%20431Q147%20519%20165%20528Q207%20557%20268%20511Q281%20499%20280%20454L295%20389L319%20339L326%20313L318%20296L304%20281L280%20227L248%20182L213%20140Q201%20124%20191%20135Q176%20148%20185%20172L206%20209L222%20251Q218%20270%20226%20292L229%20329Z%22/%3E%0A%3Cpath%20stroke%3D%22none%22%20d%3D%22M307%20287L315%20272L326%20289L318%20304Z%22/%3E%0A%3Cpath%20fill%3D%22none%22%20d%3D%22M333%20262Q331%20282%20319%20296M197%20150L199%20136M151%2092Q162%2084%20170%2092M359%2018L358%2037%22%20stroke-width%3D%221.6%22/%3E%0A%3Cpath%20d%3D%22M220%20411Q213%20392%20193%20365L125%20321Q105%20308%20112%20292Q114%20285%20134%20291L225%20326L246%20347%22%20stroke%3D%22none%22/%3E%0A%3Cpath%20fill%3D%22none%22%20d%3D%22M219%20410Q211%20390%20193%20365L125%20321Q105%20308%20112%20292Q114%20285%20134%20291L225%20326L246%20347%22/%3E%0A%3Cpath%20fill%3D%22%238afaff%22%20stroke%3D%22none%22%20d%3D%22M115%20315L126%20324L152%20342L120%20326ZM286%20407L297%20377L279%20456Z%22/%3E%0A%3C/g%3E%3C/g%3E%0A%3C%21--%20Inlaid%20card%20frame%2C%20centered%20at%20%28460%2C610%29%20--%3E%0A%3Cg%20transform%3D%22rotate%286%20460%20610%29%22%3E%0A%3Cpath%20fill%3D%22%23021131%22%20stroke%3D%22%235dfaff%22%20stroke-width%3D%224%22%20d%3D%22M307%20383H613V837H307Z%22/%3E%0A%3Cpath%20fill%3D%22url%28%23night%29%22%20stroke%3D%22white%22%20stroke-width%3D%225%22%20d%3D%22M322%20398H598V822H322Z%22/%3E%0A%3Ccircle%20cx%3D%22460%22%20cy%3D%22610%22%20r%3D%22104%22%20fill%3D%22none%22%20stroke%3D%22%2342ffff%22%20stroke-width%3D%224%22/%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%2358ecff%22%20stroke-width%3D%223%22%20d%3D%22M460%20428L578%20610L460%20792L342%20610Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M463%20533Q473%20563%20515%20573V604L479%20585V663C471%20707%20393%20698%20417%20652Q432%20634%20463%20637Z%22/%3E%0A%3C/g%3E%0A%3Cstyle%3E%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B%23lapel%7Banimation%3Alapel%204.8s%20ease-in-out%20infinite%7D%40keyframes%20lapel%7B0%25%2C100%25%7Bd%3Apath%28%22M641%20327L487%20826L620%20609L584%20597L813%20427L643%20531L716%20396Z%22%29%7D24%25%7Bd%3Apath%28%22M641%20327L482%20822L614%20605L578%20593L806%20423L638%20528L713%20394Z%22%29%7D48%25%7Bd%3Apath%28%22M641%20327L475%20820L610%20607L574%20595L810%20429L639%20532L715%20397Z%22%29%7D73%25%7Bd%3Apath%28%22M641%20327L490%20830L623%20612L587%20600L817%20430L646%20533L718%20398Z%22%29%7D%7D%7D%3C/style%3E%3Cstyle%3E%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B%23trim%7Banimation%3Atrim%204.8s%20ease-in-out%20infinite%7D%40keyframes%20trim%7B0%25%2C100%25%7Bd%3Apath%28%22M645%20336L494%20728L523%20610L631%20347ZM281%20429L207%20609L229%20503L155%20523Z%22%29%7D24%25%7Bd%3Apath%28%22M645%20336L489%20724L519%20607L631%20347ZM281%20429L198%20605L223%20499L148%20519Z%22%29%7D48%25%7Bd%3Apath%28%22M645%20336L483%20723L516%20608L631%20347ZM281%20429L191%20607L218%20501L145%20521Z%22%29%7D73%25%7Bd%3Apath%28%22M645%20336L497%20732L526%20613L631%20347ZM281%20429L210%20613L232%20506L158%20526Z%22%29%7D%7D%7D%3C/style%3E%3Cstyle%3E%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B%23panels%7Banimation%3Apanels%204.8s%20ease-in-out%20infinite%7D%40keyframes%20panels%7B0%25%2C100%25%7Bd%3Apath%28%22M0%201293Q179%201029%20165%20589L63%20493Q223%20475%20423%20267L599%20285Q799%20444%20985%20474L888%20793L1000%201430L572%201500L352%201453L238%201194Z%22%29%7D24%25%7Bd%3Apath%28%22M0%201293Q169%201020%20156%20585L57%20489Q216%20471%20423%20267L599%20285Q792%20440%20976%20470L880%20789L997%201430L572%201500L352%201453L238%201194Z%22%29%7D48%25%7Bd%3Apath%28%22M-21%201277Q142%201004%20149%20587L55%20491Q218%20477%20423%20267L599%20285Q798%20447%20982%20477L870%20784L970%201415L572%201500L352%201453L238%201194Z%22%29%7D73%25%7Bd%3Apath%28%22M-14%201283Q155%201022%20163%20593L66%20496Q227%20478%20423%20267L599%20285Q804%20448%20990%20477L890%20796L983%201423L572%201500L352%201453L238%201194Z%22%29%7D%7D%7D%3C/style%3E%3C/svg%3E") center top / 100% auto no-repeat;
+          mask-image: linear-gradient(black calc(var(--art) * 1.26), transparent calc(var(--art) * 1.3));
+        }
+      }
+      & > #primary ytmusic-responsive-header-renderer,
+      & > ytmusic-responsive-header-renderer {
+        color: white;
+        text-align: center;
+        margin-top: auto;
+        width: 100%;
+        box-sizing: border-box;
+        background-color: #020535f5;
+        border-bottom: 4px solid #00eeff;
+        padding: 1.4cqw;
+      }
+      & > #primary ytmusic-responsive-header-renderer {
+        position: static !important;
+        flex: 0 1 auto;
+        min-height: 0;
+        overflow: auto;
+        scrollbar-width: thin;
+        transform: none !important;
+        animation: none !important;
+        background: linear-gradient(175deg, transparent min(8cqw, 13vh), #020535fa calc(min(8cqw, 13vh) + 1px));
+        & .strapline-text {
+          background: #010627;
+          padding: .2em .6em;
+        }
+      }
+      /* Playlist bylines may use a facepile instead of an album strapline. */
+      /* Let the native profile image escape its small avatar wrapper.
+         Its original link still receives clicks, with no cloned image. */
+      & ytmusic-responsive-header-renderer {
+        & :is(.strapline-thumbnail, .strapline, #strapline, .avatar):not(img),
+        & :has(:is(.strapline-thumbnail, .strapline img, #strapline img, .avatar img, a[href*="/channel/"] img,
+          #browse-page:is([is-playlist-detail-page], [page-type="MUSIC_PAGE_TYPE_PLAYLIST"])
+          img:is([src*="//yt3."], [src*="//lh3.googleusercontent.com/"], [class*="avatar" i], [class*="avatar" i] img, yt-avatar-shape img, yt-facepile-view-model img):not(.thumbnail img, yt-avatar-shape ~ yt-avatar-shape img))) {
+          position: static !important;
+          transform: none !important;
+          contain: none !important;
+        }
+        & :is(.strapline-thumbnail img, img.strapline-thumbnail, .strapline img, #strapline img, .avatar img, a[href*="/channel/"] img,
+          #browse-page:is([is-playlist-detail-page], [page-type="MUSIC_PAGE_TYPE_PLAYLIST"])
+          img:is([src*="//yt3."], [src*="//lh3.googleusercontent.com/"], [class*="avatar" i], [class*="avatar" i] img, yt-avatar-shape img, yt-facepile-view-model img):not(.thumbnail img, yt-avatar-shape ~ yt-avatar-shape img)) {
+          position: absolute !important;
+          inset: auto !important;
+          top: calc(var(--art) * .41) !important;
+          left: calc(25% - var(--art) * .04) !important;
+          transform: translate(-50%, -50%) rotate(6deg) !important;
+          width: calc(var(--art) * .264) !important;
+          height: calc(var(--art) * .405) !important;
+          max-width: none !important;
+          max-height: none !important;
+          object-fit: cover !important;
+          border-radius: 0 !important;
+          margin: 0 !important;
+          z-index: 2;
+        }
+      }
+      & ytmusic-responsive-header-renderer .thumbnail:not(.strapline-thumbnail) {
+        width: min(18cqw, 28vh) !important;
+        height: auto !important;
+        aspect-ratio: 1;
+        margin: 1vh auto 2.5vh !important;
+      }
+      & ytmusic-responsive-header-renderer .thumbnail:not(.strapline-thumbnail) img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      & ytmusic-responsive-header-renderer h1 .title {
+        font: italic 950 clamp(24px, 2.6cqw, 52px)/1.04 var(--dh-menu-type) !important;
+        color: #68ffff !important;
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+}
 /* Shared desktop stage. Fullscreen shares the lyric band, except dedicated karaoke and DFS modes. */
 @media (min-width:1050px) and (min-height:580px) {
   #layout ytmusic-player-page[player-fullscreened]:not([blyrics-dfs],[blyrics-karaoke],[is-mweb-modernization-enabled]):is(:not([video-mode],[blyrics-video-mode]):has(#blyrics-fs-column),:not([blyrics-no-lyrics]):has(#side-panel .blyrics-container)),

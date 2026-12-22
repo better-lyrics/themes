@@ -1,11 +1,11 @@
 {
   "id": "dark-hour",
   "title": "P3R BL Theme",
-  "description": "A Persona 3 Reload-inspired theme with diagonal lyrics, cyan fullscreen artwork and an animated underwater clock scene.",
+  "description": "A Persona 3 Reload-inspired theme with diagonal lyrics, animated underwater clock, and stylized Home, Artist, Album, and Fullscreen views.",
   "creators": ["stoy109"],
   "minVersion": "3.0.0",
   "hasShaders": true,
-  "version": "1.2.1",
+  "version": "1.3.0",
   "tags": ["dark", "blue", "animated", "persona", "fullscreen"],
-  "images": ["preview.webp", "1.png", "2.png", "3.png"]
+  "images": ["preview.webp", "1.png", "2.png", "3.png", "home.png", "artist.png", "album.png"]
 }
