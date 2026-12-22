@@ -3,9 +3,9 @@
   "title": "FrankenTheme",
   "description": "Minimalism Music lyrics with an Apple Music look for the rest of YouTube Music: bold SF font, Apple sidebar, search, chips and menus, a pill-shaped player bar, and a Spicy Lyrics style fullscreen player.",
   "creators": ["hyvs125"],
-  "minVersion": "3.2.0",
+  "minVersion": "3.1.0.1",
   "hasShaders": true,
-  "version": "1.1.8",
+  "version": "1.1.9",
   "tags": ["apple-music", "minimal", "dark", "fullscreen", "rounded"],
   "images": ["1.png", "2.png", "3.png", "4.png", "5.png", "showcase.webp"]
 }
