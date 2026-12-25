@@ -322,19 +322,19 @@
     {
       "builds": [
         {
-          "integrity": "sha256-412cd0828db57d86109cbf5fe2c799f3aea48b6dde9ffbc65649a837762e50d3",
+          "integrity": "sha256-0531ca9cdaf5c3a30158f3f0d476c82d239bfb9c0cdac06dda14f2cfdac1ce1e",
           "minVersion": "2.0.5.6",
           "path": "themes/material3",
-          "version": "1.2.0"
+          "version": "1.2.1"
         }
       ],
-      "commit": "e7d512b8758cd50b872d74eae61d414795bef7bf",
+      "commit": "7cb6df78df85e45ae333f6c0775bb05bd3d8a6fa",
       "discussion": 117,
       "id": "material3",
-      "integrity": "sha256-412cd0828db57d86109cbf5fe2c799f3aea48b6dde9ffbc65649a837762e50d3",
-      "locked": "2026-10-30T22:34:54Z",
+      "integrity": "sha256-0531ca9cdaf5c3a30158f3f0d476c82d239bfb9c0cdac06dda14f2cfdac1ce1e",
+      "locked": "2026-12-25T11:07:08Z",
       "repo": "adidotzip/Material3",
-      "version": "1.2.0"
+      "version": "1.2.1"
     },
     {
       "builds": [
@@ -611,6 +611,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-22T18:11:06Z",
+  "updated": "2026-12-25T11:07:40Z",
   "version": 1
 }
