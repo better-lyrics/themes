@@ -419,6 +419,8 @@ ytmusic-search-suggestions-section-renderer,
   inset: var(--ytmusic-nav-bar-height, 64px) 0 0;
   pointer-events: none;
   z-index: -1;
+  contain: strict;
+  will-change: transform;
   /* 128vw - 24vw leaves 4vw of bleed beyond the far edge. */
   transform: scaleX(-1);
   background:
@@ -568,14 +570,18 @@ ytmusic-search-suggestions-section-renderer,
   to { clip-path: polygon(0 0, 125% 0, 100% 100%, 0 100%); }
 }
 
-/* Desktop command column. Keep the compact native filter strip on small screens.
+/* Desktop command column. Keep the compact native filter strip on small or short screens.
    The header and content stay in source order for keyboard navigation. */
-@media (min-width: 1150px) {
+@media (min-width: 1150px) and (min-height: 640px) {
+  #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])):has(ytmusic-section-list-renderer > #header #chips ytmusic-chip-cloud-chip-renderer) {
+    overflow-x: clip;
+  }
   #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips ytmusic-chip-cloud-chip-renderer) {
     display: grid !important;
     grid-template-columns: clamp(176px, 15.5vw, 252px) minmax(0,1fr);
     column-gap: clamp(22px, 2.7vw, 60px);
     align-items: start;
+    overflow-x: clip;
   }
   #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips ytmusic-chip-cloud-chip-renderer) > #contents {
     grid-column: 2;
@@ -609,7 +615,7 @@ ytmusic-search-suggestions-section-renderer,
     align-items: stretch;
     gap: 0;
     height: auto !important;
-    padding: 14px 6px 18px !important;
+    padding: 20px 6px 32px !important;
     transform: none !important;
     box-sizing: border-box;
     width: 100%;
@@ -636,11 +642,23 @@ ytmusic-search-suggestions-section-renderer,
   #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips) > #continuations {
     grid-column: 2;
   }
-  #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips) > #contents :is(ytmusic-carousel > #items,ytmusic-carousel-shelf-renderer #header-group) {
+  #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips) > #contents ytmusic-carousel-shelf-renderer #header-group {
     width: 100% !important;
     max-width: 100% !important;
     margin-inline: 0 !important;
     box-sizing: border-box;
+  }
+  #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips) > #contents ytmusic-carousel {
+    overflow: visible !important;
+  }
+  #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips) > #contents ytmusic-carousel > :is(#items-wrapper, #items) {
+    width: calc(100% + 7vw) !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box;
+  }
+  #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer):has(> #header #chips) > #contents ytmusic-carousel > #items {
+    padding-inline-end: 7vw;
   }
   #layout #browse-page:where([page-type="MUSIC_PAGE_TYPE_HOME"],:not([page-type])) ytmusic-section-list-renderer:has(> #contents ytmusic-carousel-shelf-renderer) > #header #chips a[role="tab"] {
     display: flex;
@@ -697,12 +715,20 @@ ytmusic-search-suggestions-section-renderer,
     grid-template-columns: clamp(218px, 19vw, 360px) minmax(0,1fr);
 
     & > #header {
+      position: sticky;
+      z-index: 4;
       isolation: isolate;
+      contain: layout style;
+      will-change: transform;
+      max-height: none;
       overflow: visible;
       margin-top: -24px;
-      padding: 2vh 0 0 min(2.8vw, 4.5dvh);
+      padding: clamp(4px, .8dvh, 10px) 0 0 clamp(24px, min(2.8vw, 4.5dvh), 58px);
       box-sizing: border-box;
       counter-reset: home-filter;
+      --mood-count: 10;
+      &:has(#chips > :nth-child(11 of ytmusic-chip-cloud-chip-renderer:not([hidden]))) { --mood-count: 11; }
+      &:has(#chips > :nth-child(12 of ytmusic-chip-cloud-chip-renderer:not([hidden]))) { --mood-count: 12; }
     }
     /* Count visible tabs through the selected one. With no selection the
        counter stays at zero. Paint after the list so the count is final. */
@@ -733,14 +759,20 @@ ytmusic-search-suggestions-section-renderer,
     }
     /* Split at the collar. The shirt and bow share one continuous curve;
        the face and earphone keep their aspect ratio at every desktop height. */
-    --portrait-height: calc(100dvh - var(--ytmusic-nav-bar-height, 64px) - var(--ytmusic-player-bar-height, 72px));
-    --portrait-width: min(33vw, var(--portrait-height) * .72);
+    --home-bottom: 0px;
+    &:is(#layout[player-ui-state="MINIPLAYER"] *) { --home-bottom: var(--ytmusic-player-bar-height, 72px); }
+    --portrait-height: calc(100dvh - var(--ytmusic-nav-bar-height, 64px) - var(--home-bottom));
+    --portrait-width: min(32vw, var(--portrait-height) * .68);
     --head-height: calc(var(--portrait-width) * 700 / 1100);
+    --mood-space: calc(var(--portrait-height) - var(--head-height) * .78 - 3.6dvh);
+    --mood-pad-top: clamp(10px, 1.3dvh, 15px);
+    --mood-pad-bottom: clamp(10px, 1.4dvh, 16px);
     /* Move both halves together. The tie and cable animate inside their
        SVGs around the knot and earpiece, with independent timing. */
     @media (prefers-reduced-motion: no-preference) {
       & > #header::before {
         transform-origin: top left;
+        will-change: transform;
         animation: dh-home-float 5s ease-in-out infinite alternate;
       }
     }
@@ -754,8 +786,8 @@ ytmusic-search-suggestions-section-renderer,
       width: calc(100% + 4vw + var(--portrait-width) * .57);
       height: var(--portrait-height);
       background:
-        url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22100%20700%201100%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22ink%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230268cb%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23062fba%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23041f98%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22light%22%3E%3Cstop%20stop-color%3D%22%237ffaff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22fringe%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%22510%22%20y1%3D%221110%22%20x2%3D%22841%22%20y2%3D%221310%22%3E%3Cstop%20stop-color%3D%22%23064dc7%22/%3E%3Cstop%20offset%3D%22.53%22%20stop-color%3D%22%2304299f%22%20stop-opacity%3D%22.54%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2304299f%22%20stop-opacity%3D%220%22/%3E%3C/linearGradient%3E%3Cmask%20id%3D%22cut%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%22100%22%20y%3D%22700%22%20width%3D%221100%22%20height%3D%22700%22%3E%3Crect%20x%3D%22100%22%20y%3D%22700%22%20width%3D%221100%22%20height%3D%22700%22%20fill%3D%22white%22/%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M606%201400Q618%201259%20505%201057L616%201138L575%201092L660%201147L669%201071L731%201150L711%201106L884%201268L820%201233L927%201400Z%22/%3E%3C/mask%3E%3C/defs%3E%3Cg%20mask%3D%22url%28%23cut%29%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M100%200H1120L1036%20318L1008%20350C948%20480%20855%20697%20900%20962L779%201168L650%201400H100Z%22/%3E%3Cpath%20fill%3D%22%23c4fafb%22%20stroke%3D%22%23689bcb%22%20stroke-width%3D%223%22%20d%3D%22M661%20768L655%20716L713%20566L831%20358L816%20536L859%20478L694%20745Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M664%20720L707%20617L798%20456L745%20609L812%20548L680%20711L703%20671Z%22/%3E%0A%3Cpath%20fill%3D%22%230d2247%22%20d%3D%22M678%20704L708%20655L766%20589L818%20534L752%20622Z%22/%3E%0A%3Cpath%20fill%3D%22%231547ae%22%20d%3D%22M780%20709L792%20677Q797%20857%20901%20947L901%20966Q805%20887%20780%20709Z%22/%3E%3Cpath%20fill%3D%22%2372f5ff%22%20d%3D%22M636%20940L756%20990L901%20964L826%201021L866%201062L797%201026L840%201090L777%201066L797%201191Z%22/%3E%3Cpath%20fill%3D%22white%22%20stroke%3D%22%232153b8%22%20stroke-width%3D%228%22%20d%3D%22M451%20866Q486%20700%20553%20718L657%20764L697%20741L818%20856%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M430%20900L557%20842L697%20745L882%20968L743%20994L681%20969L773%201117L700%201073L739%201203L652%201160L691%201400H356L255%201013L393%20888Z%22/%3E%3Cpath%20fill%3D%22url%28%23light%29%22%20d%3D%22M357%201217Q303%201055%20353%20944L373%20873Q384%20841%20428%20840L558%20839L651%20771L561%20848L418%20852Q380%20864%20386%20894L406%20946L389%20963L386%201018L421%201068L374%201118Z%22/%3E%3Cpath%20fill%3D%22%23095bc0%22%20d%3D%22M558%20839L656%20765L560%20845L397%20848Z%22/%3E%3Cpath%20fill%3D%22%2362efff%22%20d%3D%22M381%20940Q395%20918%20409%20937Q417%20959%20393%20956ZM386%201078L405%201081Q392%201095%20380%201090Z%22/%3E%3Cpath%20fill%3D%22%23061530%22%20d%3D%22M375%20965L382%20977Q417%20988%20468%20997Q442%20995%20395%201008L380%20994Z%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M386%20982L454%20997L399%201004L387%20995Z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%235aa9c2%22%20stroke-width%3D%223%22%20d%3D%22M374%201028Q379%201049%20386%201053L352%201106%22/%3E%20%3Cg%20id%3D%22eyes%22%20transform%3D%22translate%281012%201398%29%20scale%28-2.31%29%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22aqua%22%3E%3Cstop%20stop-color%3D%22%2340efeb%22%20stop-opacity%3D%22.65%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a5fff0%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%0A%3CclipPath%20id%3D%22lid%22%3E%3Cpath%20d%3D%22M174%2045Q196%2039%20213%2048Q212%2062%20201%2070Q190%2072%20174%2060Z%22/%3E%3C/clipPath%3E%0A%3C/defs%3E%0A%3Cellipse%20fill%3D%22url%28%23aqua%29%22%20cx%3D%22205%22%20cy%3D%2240%22%20rx%3D%2230%22%20ry%3D%2218%22/%3E%0A%3Cellipse%20fill%3D%22url%28%23aqua%29%22%20cx%3D%22280%22%20cy%3D%2283%22%20rx%3D%2213%22%20ry%3D%2222%22/%3E%0A%3Cpath%20fill%3D%22%23b2f9ed%22%20d%3D%22M174%2032Q201%2028%20216%2040L226%2049Q219%2033%20203%2032ZM269%2073L284%2084L284%2096L273%2087Z%22/%3E%0A%3Cpath%20fill%3D%22%23160f19%22%20d%3D%22M166%208Q205%208%20249%2032Q228%2013%20166%206ZM276%2052L286%2066L283%2056Z%22/%3E%0A%3Cpath%20fill%3D%22%23092024%22%20d%3D%22M188%2029Q218%2030%20223%2045Q217%2034%20188%2029M273%2070Q283%2075%20285%2084L281%2076Z%22/%3E%0A%3Cg%20clip-path%3D%22url%28%23lid%29%22%3E%0A%3Cellipse%20cx%3D%22200%22%20cy%3D%2251%22%20rx%3D%2210%22%20ry%3D%2217%22%20transform%3D%22rotate%28-28%20200%2051%29%22%20fill%3D%22%2300dce9%22%20stroke%3D%22%23037681%22%20stroke-width%3D%22.7%22/%3E%0A%3Cellipse%20cx%3D%22200%22%20cy%3D%2252%22%20rx%3D%221.9%22%20ry%3D%224.5%22%20transform%3D%22rotate%28-15%20200%2052%29%22%20fill%3D%22%2307212b%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M187%2050L194%2051L189%2054Z%22/%3E%0A%3C/g%3E%0A%3Cpath%20fill%3D%22%23060c14%22%20d%3D%22M174%2035Q197%2030%20215%2041L222%2041L216%2044L224%2047L215%2046L222%2054L212%2048L218%2064L209%2050L206%2047Q193%2041%20174%2045Z%22/%3E%0A%3Cpath%20fill%3D%22%23172129%22%20d%3D%22M184%2060L195%2065L191%2065L196%2069L188%2065ZM197%2068L204%2071L201%2068ZM212%2069L217%2068L215%2070Z%22/%3E%0A%3Cpath%20fill%3D%22%2300dce9%22%20stroke%3D%22%23116477%22%20stroke-width%3D%22.7%22%20d%3D%22M276%2089Q291%2095%20280%20114Q268%20109%20276%2089Z%22/%3E%0A%3Cellipse%20cx%3D%22280%22%20cy%3D%22101%22%20rx%3D%221.3%22%20ry%3D%224%22%20fill%3D%22%23062030%22/%3E%0A%3Cpath%20fill%3D%22%23080e16%22%20d%3D%22M268%2082Q279%2075%20288%2094L294%2093L289%2097L293%20103L288%20101L286%20116L283%20106L281%2095L276%2091L269%2093L272%2088L267%2089L271%2085ZM269%2099L271%20106L278%20113L273%20111Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22url%28%23ink%29%22%20d%3D%22M343%201011L246%20955L242%20875Q163%20980%20182%201110L158%201040Q143%201240%20231%201400H495L406%201356L394%201212L379%201283L351%201206L328%201219Z%22/%3E%3Cpath%20fill%3D%22%2300c8f1%22%20d%3D%22M334%201006L241%20953L244%20879L190%20982L175%20947L198%201094L184%201068L216%201188L234%201109L266%201212L282%201053L333%201195L348%201120Q318%201084%20334%201006%22/%3E%3Cpath%20fill%3D%22%239bf6f8%22%20d%3D%22M479%201301Q501%201348%20586%201332L617%201347L517%201340ZM403%201013L453%201005L417%201021L388%201005ZM355%201111L397%201101L367%201118Z%22/%3E%0A%3Cpath%20fill%3D%22%2337cbe2%22%20opacity%3D%22.5%22%20d%3D%22M648%20944Q736%201009%20773%201123L836%201095L770%201005Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20stroke%3D%22%234479ad%22%20stroke-width%3D%225%22%20d%3D%22M725%201078Q780%201020%20855%201118L908%201210Q930%201258%20876%201273L746%201164Z%22/%3E%0A%3Cg%20transform%3D%22translate%28820%201180%29%20rotate%28-38%29%22%20stroke%3D%22%23253e64%22%3E%0A%3Cellipse%20fill%3D%22%2378e7f6%22%20rx%3D%2291%22%20ry%3D%22107%22%20stroke-width%3D%224%22/%3E%0A%3Cellipse%20fill%3D%22white%22%20cy%3D%22-7%22%20rx%3D%2286%22%20ry%3D%2299%22%20stroke-width%3D%224%22/%3E%0A%3Ccircle%20fill%3D%22%23d8ecf4%22%20r%3D%2275%22%20stroke-width%3D%223%22/%3E%0A%3Ccircle%20fill%3D%22white%22%20r%3D%2264%22%20stroke-width%3D%223%22/%3E%0A%3Cpath%20stroke-width%3D%225%22%20stroke-dasharray%3D%229%204%2021%205%22%20d%3D%22M-38%200H38M-10%2010H18%22/%3E%0A%3Cg%20fill%3D%22white%22%20stroke-width%3D%224%22%3E%3Ccircle%20cy%3D%2265%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2265%22%20r%3D%229%22/%3E%3Ccircle%20cy%3D%2265%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2265%22%20r%3D%223%22/%3E%3C/g%3E%3C/g%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23093ca9%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20class%3D%22cord%22%20d%3D%22M771%201119C644%201025%20676%20918%20799%20795Q866%20732%20841%20787Q819%20826%20790%20786L787%20713%22/%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ed319b%22%20stroke-width%3D%2211%22%20class%3D%22glint%22%20d%3D%22M694%20978Q692%201001%20700%201027%22/%3E%0A%3Cpath%20fill%3D%22%23062576%22%20d%3D%22M742%201098L754%201086L784%201117L772%201130Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22url%28%23fringe%29%22%20d%3D%22M606%201400Q618%201259%20505%201057L616%201138L575%201092L660%201147L669%201071L731%201150L711%201106L884%201268L820%201233L927%201400Z%22/%3E%3Cpath%20fill%3D%22%23042baa%22%20d%3D%22M168%201180L282%201400H217Z%22/%3E%3Cstyle%3E%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B.cord%7Banimation%3Acord%203.1s%20ease-in-out%20infinite%20alternate%7D%40keyframes%20cord%7Bfrom%7Bd%3Apath%28%22M771%201119C644%201025%20676%20918%20799%20795Q866%20732%20841%20787Q819%20826%20790%20786L787%20713%22%29%7Dto%7Bd%3Apath%28%22M771%201119C613%201025%20652%20918%20799%20795Q866%20732%20841%20787Q819%20826%20790%20786L787%20713%22%29%7D%7D.glint%7Banimation%3Aglint%203.1s%20ease-in-out%20infinite%20alternate%7D%40keyframes%20glint%7Bfrom%7Bd%3Apath%28%22M694%20978Q692%201001%20700%201027%22%29%7Dto%7Bd%3Apath%28%22M673%20978Q671%201001%20680%201027%22%29%7D%7D%7D%3C/style%3E%3C/svg%3E") right bottom / var(--portrait-width) var(--head-height) no-repeat,
-        url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22100%200%201100%20702%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%281%200%20.18%201%20-126%200%29%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M100%200H1120L1036%20318L1008%20350C948%20480%20855%20697%20900%20962L779%201168L650%201400H100Z%22/%3E%3Cpath%20fill%3D%22%23a2f9ff%22%20d%3D%22M700%20555C709%20340%20854%20127%201008%200H1104C1010%20114%201040%20274%20986%20411L895%20562L862%20472L760%20626Z%22/%3E%0A%3Cpath%20fill%3D%22%2330e4ff%22%20d%3D%22M940%200L1003%200C849%20178%20723%20342%20706%20542L690%20609C687%20417%20818%20159%20940%200Z%22/%3E%0A%3Cpath%20fill%3D%22%230676d2%22%20d%3D%22M687%20656Q677%20370%20949%2065C842%20227%20723%20384%20709%20596Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M996%200H1094C968%20119%201024%20300%20944%20441L896%20389L804%20517L837%20310L760%20461Q813%20233%20996%200Z%22/%3E%0A%3Cpath%20fill%3D%22%231aa6ed%22%20d%3D%22M1042%20340Q1008%20175%201067%200H1026Q996%20165%201012%20358L1036%20318Z%22/%3E%0A%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M1037%20307L1056%2059L1120%200H1182Z%22/%3E%0A%3Cpath%20fill%3D%22%23cbfbff%22%20d%3D%22M1027%20208L1058%200H1116ZM938%20383L962%20459L879%20531L913%20466L857%20432L884%20361Z%22/%3E%0A%3Cpath%20fill%3D%22%2380e4eb%22%20d%3D%22M845%20478Q917%20260%201016%20202L949%20275Z%22/%3E%0A%3Cpath%20fill%3D%22%23194fbe%22%20d%3D%22M784%20737C789%20540%20883%20479%20884%20325Q901%2091%201000%200H1016C886%20181%20924%20311%20856%20479Q801%20622%20793%20737Z%22/%3E%0A%3Cpath%20fill%3D%22%23c4fafb%22%20stroke%3D%22%23689bcb%22%20stroke-width%3D%223%22%20d%3D%22M661%20768L655%20716L713%20566L831%20358L816%20536L859%20478L694%20745Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M664%20720L707%20617L798%20456L745%20609L812%20548L680%20711L703%20671Z%22/%3E%0A%3Cpath%20fill%3D%22%230d2247%22%20d%3D%22M678%20704L708%20655L766%20589L818%20534L752%20622Z%22/%3E%0A%3Cg%20class%3D%22bow%22%3E%3Cpath%20fill%3D%22%23050612%22%20stroke%3D%22%23050612%22%20stroke-width%3D%227%22%20fill-rule%3D%22evenodd%22%20d%3D%22M731%20610C652%20486%20398%20207%20572%20290C623%20314%20633%20464%20731%20532Z%20M661%20492C574%20445%20501%20251%20571%20303Q593%20323%20661%20492Z%22/%3E%0A%3Cpath%20fill%3D%22%23050612%22%20d%3D%22M726%20609C749%20434%20639%20367%20660%20340Q713%20296%20751%20414L725%20396Q700%20368%20685%20379Q746%20451%20756%20559L772%20604L729%20672L698%20565Z%22/%3E%0A%3Cpath%20fill%3D%22%23060713%22%20d%3D%22M737%20528C766%20364%20652%20262%20691%20106L706%2094C659%20303%20810%20319%20752%20577L765%20588C822%20426%20790%20319%20830%20235Q844%20186%20836%2091L857%20145C852%20238%20835%20284%20836%20362Q829%20492%20766%20606Z%22/%3E%0A%3Cpath%20fill%3D%22%23880924%22%20d%3D%22M722%20661L724%20572L748%20617L737%20662ZM770%20565L820%20429L778%20576Z%22/%3E%0A%3Cpath%20fill%3D%22%23fa1451%22%20d%3D%22M718%20393L751%20399L748%20406L724%20401Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M745%20602L762%20476L761%20533Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22%231547ae%22%20d%3D%22M780%20709L792%20677Q797%20857%20901%20947L901%20966Q805%20887%20780%20709Z%22/%3E%3C/g%3E%3Cstyle%3E%40media%20%28prefers-reduced-motion%3Ano-preference%29%7B.bow%7Btransform-origin%3A729px%20664px%3Banimation%3Asway%204.3s%20ease-in-out%20infinite%20alternate%7D%40keyframes%20sway%7Bfrom%7Btransform%3Arotate%28-2deg%29%7Dto%7Btransform%3Arotate%283deg%29%7D%7D%7D%3C/style%3E%3C/svg%3E") right top / var(--portrait-width) calc(100% - var(--head-height) + 1px) no-repeat,
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22100%20700%201100%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22ink%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%230268cb%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23062fba%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23041f98%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22light%22%3E%3Cstop%20stop-color%3D%22%237ffaff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22white%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22fringe%22%20gradientUnits%3D%22userSpaceOnUse%22%20x1%3D%22510%22%20y1%3D%221110%22%20x2%3D%22841%22%20y2%3D%221310%22%3E%3Cstop%20stop-color%3D%22%23064dc7%22/%3E%3Cstop%20offset%3D%22.53%22%20stop-color%3D%22%2304299f%22%20stop-opacity%3D%22.54%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2304299f%22%20stop-opacity%3D%220%22/%3E%3C/linearGradient%3E%3Cmask%20id%3D%22cut%22%20maskUnits%3D%22userSpaceOnUse%22%20x%3D%22100%22%20y%3D%22700%22%20width%3D%221100%22%20height%3D%22700%22%3E%3Crect%20x%3D%22100%22%20y%3D%22700%22%20width%3D%221100%22%20height%3D%22700%22%20fill%3D%22white%22/%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M606%201400Q618%201259%20505%201057L616%201138L575%201092L660%201147L669%201071L731%201150L711%201106L884%201268L820%201233L927%201400Z%22/%3E%3C/mask%3E%3C/defs%3E%3Cg%20mask%3D%22url%28%23cut%29%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M100%200H1120L1036%20318L1008%20350C948%20480%20855%20697%20900%20962L779%201168L650%201400H100Z%22/%3E%3Cpath%20fill%3D%22%23c4fafb%22%20stroke%3D%22%23689bcb%22%20stroke-width%3D%223%22%20d%3D%22M661%20768L655%20716L713%20566L831%20358L816%20536L859%20478L694%20745Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M664%20720L707%20617L798%20456L745%20609L812%20548L680%20711L703%20671Z%22/%3E%0A%3Cpath%20fill%3D%22%230d2247%22%20d%3D%22M678%20704L708%20655L766%20589L818%20534L752%20622Z%22/%3E%0A%3Cpath%20fill%3D%22%231547ae%22%20d%3D%22M780%20709L792%20677Q797%20857%20901%20947L901%20966Q805%20887%20780%20709Z%22/%3E%3Cpath%20fill%3D%22%2372f5ff%22%20d%3D%22M636%20940L756%20990L901%20964L826%201021L866%201062L797%201026L840%201090L777%201066L797%201191Z%22/%3E%3Cpath%20fill%3D%22white%22%20stroke%3D%22%232153b8%22%20stroke-width%3D%228%22%20d%3D%22M451%20866Q486%20700%20553%20718L657%20764L697%20741L818%20856%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M430%20900L557%20842L697%20745L882%20968L743%20994L681%20969L773%201117L700%201073L739%201203L652%201160L691%201400H356L255%201013L393%20888Z%22/%3E%3Cpath%20fill%3D%22url%28%23light%29%22%20d%3D%22M357%201217Q303%201055%20353%20944L373%20873Q384%20841%20428%20840L558%20839L651%20771L561%20848L418%20852Q380%20864%20386%20894L406%20946L389%20963L386%201018L421%201068L374%201118Z%22/%3E%3Cpath%20fill%3D%22%23095bc0%22%20d%3D%22M558%20839L656%20765L560%20845L397%20848Z%22/%3E%3Cpath%20fill%3D%22%2362efff%22%20d%3D%22M381%20940Q395%20918%20409%20937Q417%20959%20393%20956ZM386%201078L405%201081Q392%201095%20380%201090Z%22/%3E%3Cpath%20fill%3D%22%23061530%22%20d%3D%22M375%20965L382%20977Q417%20988%20468%20997Q442%20995%20395%201008L380%20994Z%22/%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M386%20982L454%20997L399%201004L387%20995Z%22/%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%235aa9c2%22%20stroke-width%3D%223%22%20d%3D%22M374%201028Q379%201049%20386%201053L352%201106%22/%3E%20%3Cg%20id%3D%22eyes%22%20transform%3D%22translate%281012%201398%29%20scale%28-2.31%29%22%3E%0A%3Cdefs%3E%0A%3CradialGradient%20id%3D%22aqua%22%3E%3Cstop%20stop-color%3D%22%2340efeb%22%20stop-opacity%3D%22.65%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a5fff0%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%0A%3CclipPath%20id%3D%22lid%22%3E%3Cpath%20d%3D%22M174%2045Q196%2039%20213%2048Q212%2062%20201%2070Q190%2072%20174%2060Z%22/%3E%3C/clipPath%3E%0A%3C/defs%3E%0A%3Cellipse%20fill%3D%22url%28%23aqua%29%22%20cx%3D%22205%22%20cy%3D%2240%22%20rx%3D%2230%22%20ry%3D%2218%22/%3E%0A%3Cellipse%20fill%3D%22url%28%23aqua%29%22%20cx%3D%22280%22%20cy%3D%2283%22%20rx%3D%2213%22%20ry%3D%2222%22/%3E%0A%3Cpath%20fill%3D%22%23b2f9ed%22%20d%3D%22M174%2032Q201%2028%20216%2040L226%2049Q219%2033%20203%2032ZM269%2073L284%2084L284%2096L273%2087Z%22/%3E%0A%3Cpath%20fill%3D%22%23160f19%22%20d%3D%22M166%208Q205%208%20249%2032Q228%2013%20166%206ZM276%2052L286%2066L283%2056Z%22/%3E%0A%3Cpath%20fill%3D%22%23092024%22%20d%3D%22M188%2029Q218%2030%20223%2045Q217%2034%20188%2029M273%2070Q283%2075%20285%2084L281%2076Z%22/%3E%0A%3Cg%20clip-path%3D%22url%28%23lid%29%22%3E%0A%3Cellipse%20cx%3D%22200%22%20cy%3D%2251%22%20rx%3D%2210%22%20ry%3D%2217%22%20transform%3D%22rotate%28-28%20200%2051%29%22%20fill%3D%22%2300dce9%22%20stroke%3D%22%23037681%22%20stroke-width%3D%22.7%22/%3E%0A%3Cellipse%20cx%3D%22200%22%20cy%3D%2252%22%20rx%3D%221.9%22%20ry%3D%224.5%22%20transform%3D%22rotate%28-15%20200%2052%29%22%20fill%3D%22%2307212b%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M187%2050L194%2051L189%2054Z%22/%3E%0A%3C/g%3E%0A%3Cpath%20fill%3D%22%23060c14%22%20d%3D%22M174%2035Q197%2030%20215%2041L222%2041L216%2044L224%2047L215%2046L222%2054L212%2048L218%2064L209%2050L206%2047Q193%2041%20174%2045Z%22/%3E%0A%3Cpath%20fill%3D%22%23172129%22%20d%3D%22M184%2060L195%2065L191%2065L196%2069L188%2065ZM197%2068L204%2071L201%2068ZM212%2069L217%2068L215%2070Z%22/%3E%0A%3Cpath%20fill%3D%22%2300dce9%22%20stroke%3D%22%23116477%22%20stroke-width%3D%22.7%22%20d%3D%22M276%2089Q291%2095%20280%20114Q268%20109%20276%2089Z%22/%3E%0A%3Cellipse%20cx%3D%22280%22%20cy%3D%22101%22%20rx%3D%221.3%22%20ry%3D%224%22%20fill%3D%22%23062030%22/%3E%0A%3Cpath%20fill%3D%22%23080e16%22%20d%3D%22M268%2082Q279%2075%20288%2094L294%2093L289%2097L293%20103L288%20101L286%20116L283%20106L281%2095L276%2091L269%2093L272%2088L267%2089L271%2085ZM269%2099L271%20106L278%20113L273%20111Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22url%28%23ink%29%22%20d%3D%22M343%201011L246%20955L242%20875Q163%20980%20182%201110L158%201040Q143%201240%20231%201400H495L406%201356L394%201212L379%201283L351%201206L328%201219Z%22/%3E%3Cpath%20fill%3D%22%2300c8f1%22%20d%3D%22M334%201006L241%20953L244%20879L190%20982L175%20947L198%201094L184%201068L216%201188L234%201109L266%201212L282%201053L333%201195L348%201120Q318%201084%20334%201006%22/%3E%3Cpath%20fill%3D%22%239bf6f8%22%20d%3D%22M479%201301Q501%201348%20586%201332L617%201347L517%201340ZM403%201013L453%201005L417%201021L388%201005ZM355%201111L397%201101L367%201118Z%22/%3E%0A%3Cpath%20fill%3D%22%2337cbe2%22%20opacity%3D%22.5%22%20d%3D%22M648%20944Q736%201009%20773%201123L836%201095L770%201005Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20stroke%3D%22%234479ad%22%20stroke-width%3D%225%22%20d%3D%22M725%201078Q780%201020%20855%201118L908%201210Q930%201258%20876%201273L746%201164Z%22/%3E%0A%3Cg%20transform%3D%22translate%28820%201180%29%20rotate%28-38%29%22%20stroke%3D%22%23253e64%22%3E%0A%3Cellipse%20fill%3D%22%2378e7f6%22%20rx%3D%2291%22%20ry%3D%22107%22%20stroke-width%3D%224%22/%3E%0A%3Cellipse%20fill%3D%22white%22%20cy%3D%22-7%22%20rx%3D%2286%22%20ry%3D%2299%22%20stroke-width%3D%224%22/%3E%0A%3Ccircle%20fill%3D%22%23d8ecf4%22%20r%3D%2275%22%20stroke-width%3D%223%22/%3E%0A%3Ccircle%20fill%3D%22white%22%20r%3D%2264%22%20stroke-width%3D%223%22/%3E%0A%3Cpath%20stroke-width%3D%225%22%20stroke-dasharray%3D%229%204%2021%205%22%20d%3D%22M-38%200H38M-10%2010H18%22/%3E%0A%3Cg%20fill%3D%22white%22%20stroke-width%3D%224%22%3E%3Ccircle%20cy%3D%2265%22%20r%3D%2210%22/%3E%3Ccircle%20cx%3D%2265%22%20r%3D%229%22/%3E%3Ccircle%20cy%3D%2265%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%2265%22%20r%3D%223%22/%3E%3C/g%3E%3C/g%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23093ca9%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%20class%3D%22cord%22%20d%3D%22M771%201119C644%201025%20676%20918%20799%20795Q866%20732%20841%20787Q819%20826%20790%20786L787%20713%22/%3E%0A%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ed319b%22%20stroke-width%3D%2211%22%20class%3D%22glint%22%20d%3D%22M694%20978Q692%201001%20700%201027%22/%3E%0A%3Cpath%20fill%3D%22%23062576%22%20d%3D%22M742%201098L754%201086L784%201117L772%201130Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22url%28%23fringe%29%22%20d%3D%22M606%201400Q618%201259%20505%201057L616%201138L575%201092L660%201147L669%201071L731%201150L711%201106L884%201268L820%201233L927%201400Z%22/%3E%3Cpath%20fill%3D%22%23042baa%22%20d%3D%22M168%201180L282%201400H217Z%22/%3E%3C/svg%3E") right bottom / var(--portrait-width) var(--head-height) no-repeat,
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22100%200%201100%20702%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20transform%3D%22matrix%281%200%20.18%201%20-126%200%29%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M100%200H1120L1036%20318L1008%20350C948%20480%20855%20697%20900%20962L779%201168L650%201400H100Z%22/%3E%3Cpath%20fill%3D%22%23a2f9ff%22%20d%3D%22M700%20555C709%20340%20854%20127%201008%200H1104C1010%20114%201040%20274%20986%20411L895%20562L862%20472L760%20626Z%22/%3E%0A%3Cpath%20fill%3D%22%2330e4ff%22%20d%3D%22M940%200L1003%200C849%20178%20723%20342%20706%20542L690%20609C687%20417%20818%20159%20940%200Z%22/%3E%0A%3Cpath%20fill%3D%22%230676d2%22%20d%3D%22M687%20656Q677%20370%20949%2065C842%20227%20723%20384%20709%20596Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M996%200H1094C968%20119%201024%20300%20944%20441L896%20389L804%20517L837%20310L760%20461Q813%20233%20996%200Z%22/%3E%0A%3Cpath%20fill%3D%22%231aa6ed%22%20d%3D%22M1042%20340Q1008%20175%201067%200H1026Q996%20165%201012%20358L1036%20318Z%22/%3E%0A%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M1037%20307L1056%2059L1120%200H1182Z%22/%3E%0A%3Cpath%20fill%3D%22%23cbfbff%22%20d%3D%22M1027%20208L1058%200H1116ZM938%20383L962%20459L879%20531L913%20466L857%20432L884%20361Z%22/%3E%0A%3Cpath%20fill%3D%22%2380e4eb%22%20d%3D%22M845%20478Q917%20260%201016%20202L949%20275Z%22/%3E%0A%3Cpath%20fill%3D%22%23194fbe%22%20d%3D%22M784%20737C789%20540%20883%20479%20884%20325Q901%2091%201000%200H1016C886%20181%20924%20311%20856%20479Q801%20622%20793%20737Z%22/%3E%0A%3Cpath%20fill%3D%22%23c4fafb%22%20stroke%3D%22%23689bcb%22%20stroke-width%3D%223%22%20d%3D%22M661%20768L655%20716L713%20566L831%20358L816%20536L859%20478L694%20745Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M664%20720L707%20617L798%20456L745%20609L812%20548L680%20711L703%20671Z%22/%3E%0A%3Cpath%20fill%3D%22%230d2247%22%20d%3D%22M678%20704L708%20655L766%20589L818%20534L752%20622Z%22/%3E%0A%3Cg%20class%3D%22bow%22%3E%3Cpath%20fill%3D%22%23050612%22%20stroke%3D%22%23050612%22%20stroke-width%3D%227%22%20fill-rule%3D%22evenodd%22%20d%3D%22M731%20610C652%20486%20398%20207%20572%20290C623%20314%20633%20464%20731%20532Z%20M661%20492C574%20445%20501%20251%20571%20303Q593%20323%20661%20492Z%22/%3E%0A%3Cpath%20fill%3D%22%23050612%22%20d%3D%22M726%20609C749%20434%20639%20367%20660%20340Q713%20296%20751%20414L725%20396Q700%20368%20685%20379Q746%20451%20756%20559L772%20604L729%20672L698%20565Z%22/%3E%0A%3Cpath%20fill%3D%22%23060713%22%20d%3D%22M737%20528C766%20364%20652%20262%20691%20106L706%2094C659%20303%20810%20319%20752%20577L765%20588C822%20426%20790%20319%20830%20235Q844%20186%20836%2091L857%20145C852%20238%20835%20284%20836%20362Q829%20492%20766%20606Z%22/%3E%0A%3Cpath%20fill%3D%22%23880924%22%20d%3D%22M722%20661L724%20572L748%20617L737%20662ZM770%20565L820%20429L778%20576Z%22/%3E%0A%3Cpath%20fill%3D%22%23fa1451%22%20d%3D%22M718%20393L751%20399L748%20406L724%20401Z%22/%3E%0A%3Cpath%20fill%3D%22white%22%20d%3D%22M745%20602L762%20476L761%20533Z%22/%3E%0A%3C/g%3E%3Cpath%20fill%3D%22%231547ae%22%20d%3D%22M780%20709L792%20677Q797%20857%20901%20947L901%20966Q805%20887%20780%20709Z%22/%3E%3C/g%3E%3C/svg%3E") right top / var(--portrait-width) calc(100% - var(--head-height) + 1px) no-repeat,
         linear-gradient(white, white) left / calc(100% - var(--portrait-width) + 2px) 100% no-repeat;
     }
     /* SVG image documents can ignore the page motion preference. */
@@ -768,10 +800,17 @@ ytmusic-search-suggestions-section-renderer,
       }
     }
     & > #header ytmusic-chip-cloud-renderer {
-      max-height: calc(var(--portrait-height) - 5vh - 2vh - var(--head-height) * .79);
-      overflow: auto !important;
-      scrollbar-color: #1644cb transparent;
+      container-type: inline-size;
+      max-height: var(--mood-space);
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
       scrollbar-width: thin;
+      scrollbar-color: rgba(4, 36, 144, .35) transparent;
+      --mood-slot: calc((var(--mood-space) - var(--mood-pad-top) - var(--mood-pad-bottom)) / (var(--mood-count) + .35));
+    }
+    & > #header #chips {
+      padding: var(--mood-pad-top) 10px var(--mood-pad-bottom) 6px !important;
     }
     & > #header #chips ytmusic-chip-cloud-chip-renderer {
       rotate: -5deg;
@@ -785,6 +824,10 @@ ytmusic-search-suggestions-section-renderer,
     & #chips ytmusic-chip-cloud-chip-renderer:nth-child(4) { --mood-step: 3; }
     & #chips ytmusic-chip-cloud-chip-renderer:nth-child(5) { --mood-step: 4; }
     & > #header #chips a[role="tab"] {
+      min-height: clamp(20px, var(--mood-slot), 54px);
+      padding: .18em .48em !important;
+      font-size: clamp(13px, min(calc(var(--mood-slot) * .62), 9.6cqi), 29px);
+      line-height: 1.02;
       color: #042490 !important;
       text-shadow: 1px 2px #81faff;
       -webkit-text-stroke: .11em white;
@@ -807,10 +850,12 @@ ytmusic-search-suggestions-section-renderer,
       paint-order: stroke fill;
     }
 
-    /* Reserve the travel distance so carousel arrows stay on screen. */
+    /* Clear the sticky portrait divider and keep shelves on native APZ scrolling. */
     & > #contents {
+      position: relative;
+      z-index: 1;
       box-sizing: border-box;
-      padding-inline: calc(var(--home-drift) + 10vw) 1.5vw;
+      padding-inline: calc(var(--portrait-width) * .48) 1.5vw;
       padding-block: 2.5vw;
     }
     /* Rotate around each shelf's center, keeping titles and hit targets together. */
@@ -818,14 +863,7 @@ ytmusic-search-suggestions-section-renderer,
       rotate: -6deg;
       transform-origin: center;
       margin-block-end: max(48px, 4vw);
-    }
-    @supports (animation-timeline: view()) {
-      @media (prefers-reduced-motion: no-preference) {
-        & > #contents > :is(ytmusic-carousel-shelf-renderer, ytmusic-shelf-renderer, ytmusic-grid-renderer) {
-          animation: dh-home-diagonal linear both;
-          animation-timeline: view(block);
-        }
-      }
+      contain: layout style;
     }
   }
 
@@ -833,10 +871,6 @@ ytmusic-search-suggestions-section-renderer,
 @keyframes dh-home-float {
   from { transform: skewX(0deg) scaleY(1); }
   to { transform: skewX(-.55deg) scaleY(1.009); }
-}
-@keyframes dh-home-diagonal {
-  from { translate: 0 0; }
-  to { translate: calc(-1 * var(--home-drift)) 0; }
 }
 
 #layout #browse-page #header-group [role="heading"] {
