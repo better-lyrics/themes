@@ -225,19 +225,25 @@
     {
       "builds": [
         {
+          "integrity": "sha256-caa5872a3fbf1193fd23dc1620201a3e0df2316604cb3eb35f4a4ea1c867e838",
+          "minVersion": "3.2.0.1",
+          "path": "themes/frankentheme",
+          "version": "1.1.11"
+        },
+        {
           "integrity": "sha256-56c63e57de42013d22d28a5e241ffb1636dd8fa13d2cd050d64ac2d9013222b4",
           "minVersion": "3.1.0.1",
-          "path": "themes/frankentheme",
+          "path": "themes/frankentheme/v/1.1.10",
           "version": "1.1.10"
         }
       ],
-      "commit": "c9e507c576e5a9b5f15d85c99ed2b41a95f5f073",
+      "commit": "f8492bd8910d50114cfb1d9b6ea4f724bf85cee7",
       "discussion": 145,
       "id": "frankentheme",
-      "integrity": "sha256-56c63e57de42013d22d28a5e241ffb1636dd8fa13d2cd050d64ac2d9013222b4",
-      "locked": "2026-12-22T15:48:06Z",
+      "integrity": "sha256-caa5872a3fbf1193fd23dc1620201a3e0df2316604cb3eb35f4a4ea1c867e838",
+      "locked": "2026-12-26T04:28:11Z",
       "repo": "hyvs125/frankentheme",
-      "version": "1.1.10"
+      "version": "1.1.11"
     },
     {
       "builds": [
@@ -611,6 +617,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-26T01:46:35Z",
+  "updated": "2026-12-26T04:28:48Z",
   "version": 1
 }
