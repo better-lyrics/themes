@@ -1,4 +1,4 @@
-/* Minimalism Music x Apple Music, merged theme for Better Lyrics 3.2.0.1 canary (.rics)
+/* Minimalism Music x Apple Music, merged theme for Better Lyrics 3.2.0.2 canary or newer (.rics)
    Lyrics: Minimalism Music. Title / artist / album / year in the player bar: Apple Music.
    3.2 change: the lyrics are styled by the @lyrics block at the END of this file. The old lyric
    variables (--blyrics-*), the knob comments below and the .blyrics--* selectors are no longer read.
@@ -242,6 +242,58 @@ ytmusic-menu-popup-renderer,
 ytmusic-menu-popup-renderer *,
 tp-yt-paper-item.yt-dropdown-menu {
   font-family: var(--apple-font) !important;
+}
+
+/* sidebar: collapsed guide (Home / Explore / Library / Upgrade) made wider so the labels fit.
+   Apple's bold face is wider than YouTube Music's own, and the end of "Upgrade" was cut off.
+   The earlier rules here named ytmusic-mini-guide-renderer, an element YouTube Music does not use in
+   this layout, so they never changed anything. The real elements are ytmusic-guide-renderer[is-collapsed]
+   and ytmusic-guide-entry-renderer[is-collapsed] (the same ones Lucid and other themes use).
+   YouTube Music's own width is 72px (the entries inside are about 56px). Change --fk-guide-w to taste:
+   it sets the whole column, and the entries are always 16px narrower than it. */
+:root {
+  --fk-guide-w: 80px;
+}
+
+ytmusic-app[is-bauhaus-sidenav-enabled] #mini-guide.ytmusic-app,
+ytmusic-app[is-bauhaus-sidenav-enabled] #mini-guide-background.ytmusic-app-layout,
+ytmusic-app-layout #mini-guide-spacer,
+ytmusic-guide-renderer[is-collapsed] {
+  width: var(--fk-guide-w) !important;
+}
+
+ytmusic-guide-entry-renderer[is-collapsed] {
+  width: var(--fk-guide-w) !important;
+}
+
+/* every layer between the column and the entries is exactly as wide as the column, so nothing in
+   between can still be 72px wide and cut the grey highlight of the entry */
+ytmusic-guide-renderer[is-collapsed] :has(ytmusic-guide-entry-renderer[is-collapsed]) {
+  width: var(--fk-guide-w) !important;
+  min-width: var(--fk-guide-w) !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+/* the grey box: centred in the column with 8px each side, rounded, and with the same space above the
+   icon as below the label (Apple's 3px padding left the label touching the bottom edge).
+   #items is in the selector only to out-rank the Apple sidebar rules further down. */
+#items > ytmusic-guide-entry-renderer[is-collapsed] > tp-yt-paper-item.ytmusic-guide-entry-renderer,
+ytmusic-guide-entry-renderer[is-collapsed] tp-yt-paper-item.ytmusic-guide-entry-renderer {
+  box-sizing: border-box !important;
+  width: calc(var(--fk-guide-w) - 16px) !important;
+  min-width: 0 !important;
+  padding: 3px 3px 7px !important;
+  border-radius: 8px !important;
+  overflow: visible !important;
+}
+
+/* a label never gets cut at the box edge, and never wraps */
+ytmusic-guide-entry-renderer[is-collapsed] :is(.title, yt-formatted-string) {
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  max-width: none !important;
 }
 
 
@@ -710,37 +762,17 @@ tp-yt-paper-item.yt-dropdown-menu {
   opacity: 1;
 }
 
-/* fullscreen: the "Resume autoscroll" pill, placed from the lyrics panel.
-   The pill sits inside the dock's container, which is position: fixed AND moved with a transform.
-   That makes it the containing block of anything inside it, so the earlier position: fixed + left: 71vw
-   was measured from that container, not from the screen, and the pill landed outside the viewport
-   (the DevTools check returned null for the element under the pill's centre). Now the pill is placed
-   with CSS anchor positioning, the same way shuffle / repeat are: the lyrics panel (#side-panel) is
-   the anchor, and the pill is centred on it horizontally; its height comes from the "..." button (see below). The numbers after the commas
-   are fallbacks, used if the anchor is not found (top of the container, middle of the container).
-   Better Lyrics still shows or hides the pill with autoscroll-hidden="true"; while hidden this rule
-   does not apply, so the pill only shows while autoscroll is paused. */
-ytmusic-player-page[player-fullscreened]:not([blyrics-dfs]) #side-panel {
-  anchor-name: --fs-lyrics;
-}
+/* fullscreen: the "Resume autoscroll" pill.
+   Better Lyrics 3.2 puts the pill in  #side-panel > .autoscroll-resume-wrapper > button  (it is NOT in
+   the dock). In fullscreen it already pins that wrapper to the top centre of the screen
+   (position: fixed; top: 1rem; left: 50%) and keeps the button inside it as position: relative, and it
+   shows or hides the pill with autoscroll-hidden="true". Lucid relies on exactly that and it works.
+   The earlier Franken rules did not: they made the BUTTON position: fixed, which inside that fixed,
+   transformed wrapper is measured from the wrapper instead of the screen, and they placed it with
+   anchor() / 71vw, which landed outside the screen. Those rules, and the anchor names they needed,
+   are removed. The pill now keeps Better Lyrics' own placement; only its look (above) is Franken's. */
 
-/* Test recording (22 Dec): the pill was now drawn, but only its bottom edge showed at the top of the
-   screen, because #side-panel starts ABOVE the screen (about 54px). So the horizontal centre still comes
-   from the lyrics panel, but the height now comes from the "..." button at the top left, which is always
-   on screen: the pill's vertical centre sits on the button's vertical centre. */
-#layout[player-fullscreened]:not([blyrics-dfs]) .blyrics-fs-more {
-  anchor-name: --fs-more;
-}
-
-/* Why the pill did not show, 22 Dec (second recording): the pill is a child of .blyrics-dock, and in
-   fullscreen the dock is position: fixed with left: 100% and a transform (translateX(-100%)). A
-   transformed ancestor becomes the containing block of the pill, so (1) its top / left are measured
-   from the small dock box at the bottom right, not from the screen, and (2) CSS anchors only work
-   when the anchor is inside that containing block, which #side-panel and the "..." button are not.
-   Both anchor() calls therefore fell back to their second value, and the pill ended up under the
-   bottom right corner. Here the transform is dropped in fullscreen (left: 100% + translateX(-100%)
-   is the same as right: 0), so the containing block is the screen again and every value below is
-   a screen coordinate. */
+/* the dock stays on the right edge in fullscreen, without a transform */
 #layout[player-fullscreened]:not([blyrics-dfs]):not([blyrics-karaoke]) .blyrics-dock,
 ytmusic-player-page[player-ui-state=FULLSCREEN]:not([blyrics-karaoke]) .blyrics-dock {
   transform: none !important;
@@ -757,32 +789,9 @@ ytmusic-player-page[player-ui-state=FULLSCREEN]:not([blyrics-karaoke]) .blyrics-
   will-change: auto !important;
   left: auto !important;
   right: 0 !important;
-  /* second recording (22 Dec, 10:28): the pill had a box (DOMRect 137 x 30 at x 855, y 110) but was not
-     drawn while autoscroll was paused. So it is also kept from being faded out or covered: the dock
-     is forced opaque and put above the lyrics layer (it still lets clicks through, see above). */
   opacity: 1 !important;
   visibility: visible !important;
   z-index: 1000 !important;
-}
-
-/* The pill: centred on the lyrics panel, level with the "..." button. The values after the commas
-   are screen coordinates, used if an anchor cannot be found: 71vw is the middle of the lyrics
-   column, 32px the middle of the "..." button. */
-#layout[player-fullscreened]:not([blyrics-dfs]):not([blyrics-karaoke]) .autoscroll-resume-button:not([autoscroll-hidden="true"]) {
-  position: fixed !important;
-  top: calc(anchor(--fs-more center, 32px) - 15px) !important;
-  left: anchor(--fs-lyrics center, 71vw) !important;
-  right: auto !important;
-  bottom: auto !important;
-  margin: 0 !important;
-  translate: -50% 0 !important;
-  transform: none !important;
-  z-index: 1000 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  pointer-events: auto !important;
 }
 
 
@@ -3234,7 +3243,9 @@ ytmusic-player-queue,
 ytmusic-player-queue *,
 ytmusic-queue-header-renderer,
 ytmusic-queue-header-renderer *,
-ytmusic-player-page #side-panel :not(:is([id*="blyrics"], [class*="blyrics"]), :is([id*="blyrics"], [class*="blyrics"]) *),
+/* not while the lyrics tab (2nd) is open: the Apple face is meant for queue / comments / discover, and on the
+   lyrics tab it also hit the lyric renderer's own elements */
+ytmusic-player-page #side-panel:not(:has(tp-yt-paper-tab:nth-of-type(2)[aria-selected="true"])) :not(:is([id*="blyrics"], [class*="blyrics"]), :is([id*="blyrics"], [class*="blyrics"]) *),
 .middle-controls.ytmusic-player-bar,
 .middle-controls.ytmusic-player-bar * {
   font-family: var(--apple-font) !important;
@@ -3299,7 +3310,7 @@ yt-icon-button.ytmusic-carousel-shelf-renderer[disabled] { border: none; }
    ===================================================================== */
 
 ytmusic-nav-bar.ytmusic-app > .right-content#right-content {
-  padding-right: 0.5rem;
+  padding-right: 1.5rem;   /* was 0.5rem: the avatar sat right against the edge of the page */
   right: 0 !important;
 }
 
@@ -3938,6 +3949,18 @@ ytmusic-miniplayer ytmusic-track-info {
   }
   instrumental {
     icon: dots;
+    /* Dots as in the old CSS version (code from the Better Lyrics developer, "should look identical").
+       No font-size here on purpose: the icon box keeps its default size and scale: 2 doubles it. */
+    scale: 2;
+    icon-origin: -0.0266667;
+    dot-radius: 2.16;
+    dot-spacing: 8.16;
+    dot-direction: inline;
+    dot-start: 1.68;
+    dot-end: 22.32;
+    dot-feather: 0.18;
+    dot-wave: 0;
+    gap: 0.5rem;
     pulse-scale: 1.14;
     pulse-duration: 3s;
     idle-opacity: 0.3;
@@ -3945,7 +3968,7 @@ ytmusic-miniplayer ytmusic-track-info {
     fade-duration: 500ms;
   }
   backing {
-    font-size: 1em;
+    font-size: 0.65em;
     margin-top: 0;
     font-weight: 700;
   }
@@ -3953,7 +3976,31 @@ ytmusic-miniplayer ytmusic-track-info {
     target: 0.45;
   }
 
+  /* Blurred lines that are not sung yet (taken from Lucid v1.6.1).
+     Blur grows with the distance from the sung line: 0, 2, 3.5, 5, 6.5, 8, 9.5 px, and stays at 9.5px further away.
+     Opacity is left as it was in Franken (flat 75%); Lucid dims by colour instead. Sung lines are unchanged. */
+  when richsync {
+    line {
+      focus {
+        after {
+          filter-step: lines;
+          /* word-timed songs: the next line also sharpens as it gets close, finishing about 600ms before it starts */
+          blur: clamp(min(2px * line.distance, 0.5px + 1.5px * line.distance), 0px, 9.5px) * clamp((-(line.elapsed) - 600) / 400, 0, 1) * clamp((-(line.elapsed) - 600) / 400, 0, 1);
+        }
+      }
+    }
+  }
+
   when synced {
+    line {
+      focus {
+        after {
+          filter-step: lines;
+          filter-easing: ease-out;
+          blur: 0 2px 3.5px 5px 6.5px 8px 9.5px;
+        }
+      }
+    }
     word {
       rest-transform: none;
     }
