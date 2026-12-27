@@ -1,16 +1,16 @@
 {
   "repo": "better-lyrics/theme-eblp",
   "id": "eblp",
-  "version": "1.0.8",
-  "commit": "aa2cbbd06b15fa4eaff5405f2d2064eab6eb39af",
-  "integrity": "sha256-17537c22905c31febfef0110501301f3e5a43efa3900e094e3dfa92af1088e70",
-  "locked": "2026-12-27T09:25:48Z",
+  "version": "1.0.9",
+  "commit": "4c37030ca4672af17799b7d75b29ba02551f2282",
+  "integrity": "sha256-ea626a52e123c35c329ab2bd4bc5abade594eecf5fa23884b514c633c9270cde",
+  "locked": "2026-12-27T09:58:02Z",
   "builds": [
     {
-      "version": "1.0.8",
+      "version": "1.0.9",
       "minVersion": "3.2.0.2",
       "path": "themes/eblp",
-      "integrity": "sha256-17537c22905c31febfef0110501301f3e5a43efa3900e094e3dfa92af1088e70"
+      "integrity": "sha256-ea626a52e123c35c329ab2bd4bc5abade594eecf5fa23884b514c633c9270cde"
     },
     {
       "version": "1.0.7",

@@ -3,7 +3,7 @@
 :root {
   --yt-album-size: 600px;
   --blyrics-font-size: 3rem;
-  --lyrics-inset: calc(20px + var(--blyrics-font-size) * 0.25);
+  --lyrics-inset: calc(var(--blyrics-font-size) * 0.25);
   --blyrics-font-family:
     "Switzer", "SF Pro", var(--noto-sans-universal), system-ui, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
@@ -31,8 +31,6 @@
 
   panel {
     content-top: 10px;
-    content-left: 20px;
-    content-right: 10px;
     hide-instrumental-only: true;
   }
 
@@ -89,6 +87,10 @@
     margin: 8px 0 0;
     padding: calc(0.25rem + 1px) calc(0.75rem + 1px);
   }
+}
+
+.side-panel .brs-host {
+  padding-inline: 20px 10px;
 }
 
 .side-panel .blyrics-container > :is(.blyrics-footer, .blyrics-no-lyrics-button-container) {
