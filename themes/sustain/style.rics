@@ -3,7 +3,7 @@
 :root {
   --yt-album-size: 600px;
   --blyrics-font-size: 3rem;
-  --lyrics-inset: calc(20px + var(--blyrics-font-size) * 0.25);
+  --lyrics-inset: calc(var(--blyrics-font-size) * 0.25);
   --ytmusic-player-bar-background: rgba(87, 87, 87, 0.05);
   --blyrics-font-family:
     "DM Sans", "SF Pro", var(--noto-sans-universal), system-ui, "Segoe UI",
@@ -41,8 +41,6 @@ $fullscreen-lyrics-placement: left; // Can be `left` or `right`
 
   panel {
     content-top: 10px;
-    content-left: 20px;
-    content-right: 20px;
     hide-instrumental-only: true;
   }
 
@@ -107,6 +105,10 @@ $fullscreen-lyrics-placement: left; // Can be `left` or `right`
 
 * {
   font-family: var(--blyrics-font-family);
+}
+
+.side-panel .brs-host {
+  padding-inline: 20px;
 }
 
 .side-panel .blyrics-container > :is(.blyrics-footer, .blyrics-no-lyrics-button-container) {
