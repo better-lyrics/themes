@@ -4,9 +4,9 @@
   "creators": [
     "boidushya"
   ],
-  "minVersion": "3.1.0.2",
+  "minVersion": "3.2.0.2",
   "hasShaders": true,
-  "version": "1.0.34",
+  "version": "1.0.35",
   "tags": [
     "dark",
     "minimal",
