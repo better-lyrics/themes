@@ -185,10 +185,10 @@
     {
       "builds": [
         {
-          "integrity": "sha256-17537c22905c31febfef0110501301f3e5a43efa3900e094e3dfa92af1088e70",
+          "integrity": "sha256-ea626a52e123c35c329ab2bd4bc5abade594eecf5fa23884b514c633c9270cde",
           "minVersion": "3.2.0.2",
           "path": "themes/eblp",
-          "version": "1.0.8"
+          "version": "1.0.9"
         },
         {
           "integrity": "sha256-ae7935ad31984b5e448cd2a7e392485b25626253a5a26e77e065e17f2f38e478",
@@ -203,13 +203,13 @@
           "version": "1.0.4"
         }
       ],
-      "commit": "aa2cbbd06b15fa4eaff5405f2d2064eab6eb39af",
+      "commit": "4c37030ca4672af17799b7d75b29ba02551f2282",
       "discussion": 27,
       "id": "eblp",
-      "integrity": "sha256-17537c22905c31febfef0110501301f3e5a43efa3900e094e3dfa92af1088e70",
-      "locked": "2026-12-27T09:25:48Z",
+      "integrity": "sha256-ea626a52e123c35c329ab2bd4bc5abade594eecf5fa23884b514c633c9270cde",
+      "locked": "2026-12-27T09:58:02Z",
       "repo": "better-lyrics/theme-eblp",
-      "version": "1.0.8"
+      "version": "1.0.9"
     },
     {
       "builds": [
@@ -635,6 +635,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-27T09:56:48Z",
+  "updated": "2026-12-27T09:58:57Z",
   "version": 1
 }
