@@ -1,19 +1,42 @@
-:root {
-  --blyrics-lyric-active-color: color(display-p3 1 1 1 /1);
-  --blyrics-lyric-inactive-color: color(display-p3 1 1 1 /0.2);
-}
+@lyrics {
+  @keyframes lift {
+    from { translate-y: 0; easing: ease-in-out; }
+    40% { translate-y: -0.05em; easing: ease-out; }
+    to { translate-y: -0.02em; }
+  }
 
-.blyrics-container:not(.blyrics-user-scrolling) > .blyrics--line:has(~ .blyrics--active):not(.blyrics--active) {
-  opacity: 0.5;
-  filter: blur(2.5px);
-  transition: filter 0.5s 0.35s, opacity 0.5s 0.35s, transform 0.166s var(--blyrics-anim-delay, 0s) !important;
-}
+  @keyframes swell {
+    from { scale: 1; easing: ease-in-out; }
+    40% { scale: 1.11; easing: ease-out; }
+    to { scale: 1; }
+  }
 
-.blyrics-container > div.blyrics--active {
-  opacity: 1;
-  filter: blur(0px);
-}
+  line {
+    color: color(display-p3 1 1 1 / 0.2);
+    transition: 166ms ease;
+    focus {
+      before {
+        /* Hold 350ms, then ease over 500ms. */
+        step: 850ms;
+        easing: linear(0, 0 41.176%, 0.0277 43.776%, 0.0717 46.117%, 0.1294 48.285%, 0.1984 50.368%, 0.2762 52.45%, 0.3604 54.619%, 0.4483 56.959%, 0.5375 59.559%, 0.6256 62.503%, 0.71 65.878%, 0.7882 69.77%, 0.8578 74.265%, 0.9163 79.449%, 0.9611 85.409%, 0.9899 92.231%, 1 100%);
+        opacity: 1 0.5;
+        blur: 0 2.5px;
+      }
+    }
+  }
 
-.blyrics-container > div {
-  transition: filter 0.5s 0s, opacity 0.5s 0s, transform 0.166s var(--blyrics-anim-delay, 0s) !important;
+  line:active { color: color(display-p3 1 1 1 / 1); }
+
+  letter {
+    animation: lift, swell when(syllable.duration > 1500);
+    animation-timeline:
+      (syllable.elapsed - min(highlight.start, highlight.end - 360 * (highlight.duration > 0)))
+      / max(900, highlight.duration / 0.4);
+  }
+
+  translation { margin: 8px 0 0; }
+  romanization {
+    margin: 8px 0 0;
+    padding: calc(0.25rem + 1px) calc(0.75rem + 1px);
+  }
 }
