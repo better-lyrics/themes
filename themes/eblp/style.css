@@ -1,34 +1,98 @@
 @import url("https://fonts.boidu.dev/css/switzer-variable");
 
-/*
-blyrics-hide-instrumental-only = true;
-blyrics-letter-wave = true;
-*/
-
 :root {
   --yt-album-size: 600px;
   --blyrics-font-size: 3rem;
-  --blyrics-hover-scale: 1.01;
-  --blyrics-background-color: rgba(0, 0, 0, 0.25);
+  --lyrics-inset: calc(20px + var(--blyrics-font-size) * 0.25);
   --blyrics-font-family:
     "Switzer", "SF Pro", var(--noto-sans-universal), system-ui, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
     "Segoe UI Symbol";
   --blyrics-font-weight: 600;
-  --blyrics-wobble-duration: 1s;
   --blyrics-glow-color: color(display-p3 1 1 1 / 0.0001);
-  --blyrics-word-wobble-transform-from: translateY(0);
-  --blyrics-word-wobble-transform-peak: translateY(0);
-  --blyrics-word-wobble-transform-settle: translateY(0);
-  --blyrics-word-wobble-transform-to: translateY(0);
   --blyrics-panel-size: 50%;
   --blyrics-video-panel-size: 50%;
   --blyrics-fullscreen-panel-size: 55%;
   --blyrics-fullscreen-video-panel-size: 55%;
-	--blyrics-letter-wave-transform: translateY(-0.04em);
-  --blyrics-letter-wave-settle: translateY(-0.015em);
-  --blyrics-letter-wave-duration: 0.75s;
-  --blyrics-letter-wave-emphasis-scale: 1.09;
+}
+
+@lyrics {
+  @keyframes lift {
+    from { translate-y: 0; easing: ease-in-out; }
+    40% { translate-y: -0.04em; easing: ease-out; }
+    to { translate-y: -0.015em; }
+  }
+
+  @keyframes swell {
+    from { scale: 1; easing: ease-in-out; }
+    40% { scale: 1.09; easing: ease-out; }
+    to { scale: 1; }
+  }
+
+  panel {
+    content-top: 10px;
+    content-left: 20px;
+    content-right: 10px;
+    hide-instrumental-only: true;
+  }
+
+  line {
+    font-family: "Switzer", "SF Pro", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: responsive(3rem, 1400px 4rem, 1600px 5rem, 1800px 6rem);
+    font-weight: 600;
+    transition: 166ms ease;
+    focus {
+      before {
+        opacity: 1 0.33;
+        opacity-step: duration 0.5 166ms;
+        opacity-easing: ease;
+        blur: 0 2.5px;
+        filter-step: duration 0.3333 400ms;
+        filter-easing: ease;
+      }
+      after {
+        opacity: 1 0.66;
+        opacity-step: duration 0.5 166ms;
+        opacity-easing: ease;
+      }
+    }
+  }
+
+  line:hover {
+    opacity: 1;
+    blur: 0;
+    scale: 1.01;
+    duration: 300ms;
+    easing: ease;
+  }
+
+  word {
+    wobble: false;
+    glow {
+      color: color(display-p3 1 1 1 / 0.0001);
+      long-color: color(display-p3 1 1 1 / 1);
+      long-threshold: 1500;
+    }
+  }
+
+  letter {
+    animation: lift, swell when(syllable.duration > 1500);
+    animation-timeline:
+      (syllable.elapsed - min(highlight.start, highlight.end - 300 * (highlight.duration > 0)))
+      / max(750, highlight.duration / 0.4);
+  }
+
+  credits { align: left; }
+  backing { font-size: 0.9em; }
+  translation { margin: 8px 0 0; }
+  romanization {
+    margin: 8px 0 0;
+    padding: calc(0.25rem + 1px) calc(0.75rem + 1px);
+  }
+}
+
+.side-panel .blyrics-container > :is(.blyrics-footer, .blyrics-no-lyrics-button-container) {
+  padding-inline: var(--lyrics-inset) !important;
 }
 
 ytmusic-player:not([video-mode]) {
@@ -53,58 +117,6 @@ ytmusic-player:not([video-mode]) {
   :root {
     --blyrics-font-size: 6rem;
   }
-}
-
-.blyrics-background-lyric {
-  font-size: 0.9em;
-}
-
-.blyrics-container {
-  overflow-y: auto;
-  scroll-behavior: smooth;
-  padding-top: 10px;
-  padding-inline: 20px 10px;
-}
-
-.blyrics-container:has(.blyrics--active):not(.blyrics-user-scrolling)
-  > div:not(.blyrics--active):not(.blyrics--active ~ div) {
-  opacity: 0.33;
-  filter: blur(2.5px);
-}
-
-.blyrics-container > div.blyrics--active {
-  opacity: 1;
-  filter: blur(0px);
-}
-
-.blyrics-container > div.blyrics--active ~ div {
-  opacity: 0.66;
-  filter: blur(0px);
-}
-
-/* .blyrics--active follows the scroll clock and drops ~0.5s before a line stops
-   playing; .blyrics--animating follows the audio clock. Older engines only ship
-   the former, so match either. */
-.blyrics-container > :is(.blyrics--active, .blyrics--animating) {
-  opacity: 1 !important;
-  filter: blur(0px);
-}
-
-.blyrics-container > div {
-  transition:
-    filter calc(var(--blyrics-duration) / 3) 0.4s,
-    opacity calc(var(--blyrics-duration) / 2) 0.166s,
-    transform 0.166s var(--blyrics-anim-delay, 0s) !important;
-  padding: 5px 0;
-  transform-origin: left center;
-}
-
-/* Refined hover effect for lyrics */
-.blyrics-container > div:hover {
-  opacity: 1 !important;
-  filter: blur(0px) !important;
-  transform: scale(var(--blyrics-hover-scale));
-  transition: all 0.3s ease;
 }
 
 @keyframes scalePulse {
@@ -151,6 +163,12 @@ ytmusic-player-page:before {
     slowRotate 30s linear infinite;
   animation-composition: add;
   will-change: transform;
+}
+
+/* Better Lyrics and Better Lyrics Shaders can draw their own background; skip ours under it. */
+ytmusic-player-page[blyrics-background-opaque]::before,
+ytmusic-player-page:has(> #better-lyrics-kawarp-player)::before {
+  display: none;
 }
 
 /* Player bar alignment stuff */
@@ -203,24 +221,6 @@ ytmusic-player-bar {
 
 .volume-slider.ytmusic-player-bar {
   opacity: 1;
-}
-
-.blyrics-word-highlight {
-  --blyrics-glow-color: color(display-p3 1 1 1 / 0.0001);
-}
-
-.blyrics-word-highlight[data-long-word] {
-  --blyrics-glow-color: color(display-p3 1 1 1 / 1);
-}
-
-/* Word wobble for the pre-2.4.0.1 engine, which applies this keyframe; the new engine reads the wobble transform variables instead. */
-@keyframes blyrics-wobble {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-0.0375em);
-  }
 }
 
 @keyframes marquee-scroll {
