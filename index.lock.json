@@ -499,19 +499,25 @@
     {
       "builds": [
         {
+          "integrity": "sha256-9e6052750f77c9c03daa998e37ac9fa81ad6e7d36921f484e18e24fc15863fbf",
+          "minVersion": "3.2.0.2",
+          "path": "themes/spotlight",
+          "version": "1.0.1"
+        },
+        {
           "integrity": "sha256-00e67c7bbf5a98681011de777c7f4b66658178a16959d14ebbd60e2e5d933fbe",
           "minVersion": "2.0.5.6",
-          "path": "themes/spotlight",
+          "path": "themes/spotlight/v/1.0.0",
           "version": "1.0.0"
         }
       ],
-      "commit": "5ba22d84039aba95d00426114fea8077a63eaf03",
+      "commit": "309859e09cc8a608c1f4b520c827039cbf0d984f",
       "discussion": 29,
       "id": "spotlight",
-      "integrity": "sha256-00e67c7bbf5a98681011de777c7f4b66658178a16959d14ebbd60e2e5d933fbe",
-      "locked": "2026-03-18T18:27:03Z",
+      "integrity": "sha256-9e6052750f77c9c03daa998e37ac9fa81ad6e7d36921f484e18e24fc15863fbf",
+      "locked": "2026-12-27T09:27:09Z",
       "repo": "better-lyrics/theme-spotlight",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "builds": [
@@ -629,6 +635,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-27T09:26:25Z",
+  "updated": "2026-12-27T09:27:46Z",
   "version": 1
 }
