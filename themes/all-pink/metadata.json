@@ -1,0 +1,11 @@
+{
+  "id": "all-pink",
+  "title": "ALL PINK",
+  "description": "A soft pastel pink music experience for Better Lyrics.",
+  "creators": ["bettnoob"],
+  "minVersion": "3.2.0",
+  "hasShaders": false,
+  "version": "1.0.0",
+  "tags": ["pink", "glassmorphism", "colorful"],
+  "images": ["preview.png"]
+}
