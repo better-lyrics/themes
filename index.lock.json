@@ -20,6 +20,23 @@
     {
       "builds": [
         {
+          "integrity": "sha256-dba04ff5ee629d544ad5bf0054791e4d0f8517a06ca070b8679ecae3cd03d858",
+          "minVersion": "3.2.0",
+          "path": "themes/all-pink",
+          "version": "1.0.0"
+        }
+      ],
+      "commit": "16fadefceab168f4dd13db1ec4f9b18b401823ce",
+      "discussion": 155,
+      "id": "all-pink",
+      "integrity": "sha256-dba04ff5ee629d544ad5bf0054791e4d0f8517a06ca070b8679ecae3cd03d858",
+      "locked": "2026-12-28T20:43:31Z",
+      "repo": "bettnoob/ALL-PINK",
+      "version": "1.0.0"
+    },
+    {
+      "builds": [
+        {
           "integrity": "sha256-b2089d39c404c5dc889ca4a04e551e8f4829c739bdf11d11ee219ed431d3a104",
           "minVersion": "2.3.3",
           "path": "themes/apple-music",
@@ -641,6 +658,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-28T19:05:20Z",
+  "updated": "2026-12-28T20:44:40Z",
   "version": 1
 }
