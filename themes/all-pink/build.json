@@ -1,0 +1,16 @@
+{
+  "repo": "bettnoob/ALL-PINK",
+  "id": "all-pink",
+  "version": "1.0.0",
+  "commit": "16fadefceab168f4dd13db1ec4f9b18b401823ce",
+  "integrity": "sha256-dba04ff5ee629d544ad5bf0054791e4d0f8517a06ca070b8679ecae3cd03d858",
+  "locked": "2026-12-28T20:43:31Z",
+  "builds": [
+    {
+      "version": "1.0.0",
+      "minVersion": "3.2.0",
+      "path": "themes/all-pink",
+      "integrity": "sha256-dba04ff5ee629d544ad5bf0054791e4d0f8517a06ca070b8679ecae3cd03d858"
+    }
+  ]
+}
