@@ -1,0 +1,11 @@
+{
+  "id": "better-ui",
+  "title": "Better UI",
+  "description": "Full YouTube Music redesign built on Better Lyrics' native Design System: Smoked Glass chrome, superellipse squircles, Satoshi UI + Inter WebGPU lyrics, and seamless GPU background support.",
+  "creators": ["noobpro45"],
+  "minVersion": "3.2.0",
+  "hasShaders": true,
+  "version": "1.0.0",
+  "tags": ["better-lyrics-ui", "glassmorphism", "dark", "minimal", "clean", "richsync", "webgpu", "shaders"],
+  "images": ["demo.webp", "1.webp", "2.webp", "3.webp"]
+}
