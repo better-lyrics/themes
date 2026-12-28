@@ -1,16 +1,16 @@
 {
   "repo": "chengggit/YouTube-Music-Dynamic-Theme",
   "id": "dynamic-background",
-  "version": "4.0.0",
-  "commit": "daf6db6d28b462dfc3e262d7d0f1afe6b6a3bea7",
-  "integrity": "sha256-0080c708ccb777503f96e6eda65f3fdb0981d2a4d3f6617d68e982c92ef1ebe2",
-  "locked": "2026-10-23T11:40:13Z",
+  "version": "4.0.1",
+  "commit": "7f268bf54aa96c52f21705ded1f967eefddb8757",
+  "integrity": "sha256-b78591586c28911c61c9437fc86a70c78dc126cacb8a5fd2106327303846601e",
+  "locked": "2026-12-28T19:04:43Z",
   "builds": [
     {
-      "version": "4.0.0",
+      "version": "4.0.1",
       "minVersion": "3.0.0",
       "path": "themes/dynamic-background",
-      "integrity": "sha256-0080c708ccb777503f96e6eda65f3fdb0981d2a4d3f6617d68e982c92ef1ebe2"
+      "integrity": "sha256-b78591586c28911c61c9437fc86a70c78dc126cacb8a5fd2106327303846601e"
     },
     {
       "version": "3.3.2",
