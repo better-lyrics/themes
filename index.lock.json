@@ -71,6 +71,22 @@
     {
       "builds": [
         {
+          "integrity": "sha256-cf98e292f267d1757ef8237a4985bfab60f7a822cfb147dd44cafff25c8f9c9d",
+          "minVersion": "3.2.0",
+          "path": "themes/better-ui",
+          "version": "1.0.0"
+        }
+      ],
+      "commit": "07bbedc198a73deb6f00976592f7bfee46cc4ca6",
+      "id": "better-ui",
+      "integrity": "sha256-cf98e292f267d1757ef8237a4985bfab60f7a822cfb147dd44cafff25c8f9c9d",
+      "locked": "2026-12-28T20:46:18Z",
+      "repo": "noobpro45/better-ui",
+      "version": "1.0.0"
+    },
+    {
+      "builds": [
+        {
           "integrity": "sha256-69c19bc3d37fe76d32acb1e5ff4b2a21825991db68263e5defdfdce8b648eb7d",
           "minVersion": "2.4.0.0",
           "path": "themes/burn",
@@ -658,6 +674,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-28T20:44:40Z",
+  "updated": "2026-12-28T20:46:56Z",
   "version": 1
 }
