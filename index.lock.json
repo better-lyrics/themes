@@ -78,6 +78,7 @@
         }
       ],
       "commit": "07bbedc198a73deb6f00976592f7bfee46cc4ca6",
+      "discussion": 156,
       "id": "better-ui",
       "integrity": "sha256-cf98e292f267d1757ef8237a4985bfab60f7a822cfb147dd44cafff25c8f9c9d",
       "locked": "2026-12-28T20:46:18Z",
@@ -674,6 +675,6 @@
       "version": "0.3.01"
     }
   ],
-  "updated": "2026-12-28T20:46:56Z",
+  "updated": "2026-12-29T12:45:20Z",
   "version": 1
 }
